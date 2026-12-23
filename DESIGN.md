@@ -16,6 +16,11 @@ colors:
   neutro-light: "#d6d3d1"
   sucesso: "#3d7a4a"
   erro: "#b83c3c"
+  papel: "#fdf8f0"
+  campo: "#ffffff"
+  tinta: "#1c1917"
+  tinta-suave: "#2e2926"
+  realce: "#7b2332"
 typography:
   display:
     fontFamily: "DM Serif Display, serif"
@@ -145,11 +150,47 @@ Paleta restrita: neutros quentes carregam a tela, marsala marca a ação, dourad
 - **Sucesso** (#3d7a4a): status Liberado.
 - **Erro** (#b83c3c): erros, status Cancelado, ações destrutivas.
 
+### Tokens por papel e tema escuro
+
+O app tem tema claro e tema escuro. Para os dois saírem das mesmas classes, a cor é escolhida pelo **papel** que cumpre na tela, não pelo nome do pigmento. O tema escuro só troca o valor desses tokens em `:root[data-theme="dark"]` (`frontend/src/styles/index.css`).
+
+| Token | Para que serve | Claro | Escuro |
+| :--- | :--- | :--- | :--- |
+| `fundo` | fundo da página | #faf6f1 | #151210 |
+| `papel` | superfície de card, tabela e diálogo | #fdf8f0 | #211c19 |
+| `campo` | fundo de campo de formulário e da lista da busca | #ffffff | #2b2622 |
+| `tinta` | texto principal | #1c1917 | #f2ebe1 |
+| `tinta-suave` | texto secundário forte | #2e2926 | #ddd3c7 |
+| `neutro` | texto de apoio, rótulo de coluna, placeholder | #716a65 | #a69d95 |
+| `neutro-light` | bordas e divisores | #d6d3d1 | #463f3a |
+| `realce` | link, contorno do botão secundário, foco de campo | #7b2332 | #e8a3ae |
+| `marsala` | preenchimento do botão principal e do hero | #7b2332 | #8f2c3d |
+| `marsala-light` | hover do botão principal | #9b3344 | #b8475a |
+| `sucesso` | status Liberado, valor que entra | #3d7a4a | #8cc79a |
+| `erro` | erro, status Cancelado, ação destrutiva | #b83c3c | #f09090 |
+
+**Literais, que não trocam:** `creme`, `escuro`, `escuro-suave`, `ouro`, `ouro-light`, `ouro-muted` e `marsala-dark`. Vivem sobre preenchimento fixo: o texto creme do botão marsala, a sidebar (escura nos dois temas), o selo e o botão dourados. Se invertessem junto com o tema, o texto creme viraria escuro em cima do marsala.
+
+**`realce` não é `marsala`.** No claro valem o mesmo. No escuro, marsala como cor de texto dá cerca de 2:1 sobre o papel, então o texto de ação passa para um rosado claro (`realce`) e o marsala continua sendo só preenchimento, com texto creme em cima.
+
+**Quando a troca de valor não basta**, o componente usa a variante `dark:`. São poucos casos, todos de texto sobre fundo tingido de dourado ou vermelho:
+
+- Selo VIP: `text-marsala-dark dark:text-ouro`.
+- Selo e bloco de agenda Pendente: fundo `dark:bg-ouro/20`, texto do selo `dark:text-ouro-light`.
+- Botão de confirmação destrutiva: `bg-erro text-creme dark:text-escuro` (no escuro o vermelho é claro).
+- Barra de faturamento e primeira fatia de custos: `bg-marsala dark:bg-realce`, para a marca ter 3:1 sobre o papel.
+
+**Como o tema é escolhido.** Sem escolha salva, segue o sistema (`prefers-color-scheme`) no carregamento. O botão no rodapé do menu ("Modo escuro" / "Modo claro") grava a escolha em `localStorage` (`petdash.tema`) e ela passa a valer sempre. Um script pequeno no `index.html` aplica o tema antes do CSS, para a tela não piscar clara. Se um dia entrar uma CSP no `vercel.json`, esse script inline precisa de hash ou nonce.
+
+**Contraste conferido por teste.** `frontend/src/styles/contraste.test.ts` lê os valores do `index.css` e mede cada par texto/fundo nos dois temas (4,5:1 para texto, 3:1 para borda de campo e marca de gráfico). Par novo num componente ganha uma linha nesse teste.
+
 ### Named Rules
 
 **A Regra do Ponto de Decisão.** Marsala ocupa no máximo 10% de qualquer tela. Se tudo é marsala, nada é ação.
 
-**A Regra do Texto Legível.** Texto de 12px usa escuro, escuro suave ou neutro. Dourado e cinzas mais claros que o neutro ficam para marcadores, bordas e fundos.
+**A Regra do Texto Legível.** Texto de 12px usa tinta, tinta suave ou neutro. Dourado e cinzas mais claros que o neutro ficam para marcadores, bordas e fundos.
+
+**A Regra do Papel.** Componente novo pede a cor pelo papel (`text-tinta`, `bg-papel`, `bg-campo`, `text-realce`), nunca pelo literal (`text-escuro`, `bg-creme`, `bg-white`, `text-marsala`). Literal só sobre preenchimento fixo. Na dúvida: "essa cor precisa inverter no tema escuro?" Se sim, é token por papel.
 
 ## 3. Typography
 
