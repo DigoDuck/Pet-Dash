@@ -138,7 +138,7 @@ export function Pacotes() {
                       <td className="px-2 py-4">
                         <SaldoBadge saldo={p.saldo} total={p.qtd_total} />
                       </td>
-                      <td className="hidden px-2 py-4 text-right font-mono font-semibold text-escuro md:table-cell">
+                      <td className="hidden px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro md:table-cell">
                         {formatarPreco(p.valor_pago)}
                       </td>
                       <td className="hidden py-4 pr-2 pl-8 md:table-cell">
@@ -177,6 +177,7 @@ export function Pacotes() {
 
       <Modal aberto={vendendo} titulo="Vender pacote" aoFechar={fecharVenda}>
         <PacoteForm
+          mesPadrao={mes}
           enviando={criar.isPending}
           erro={criar.isError ? mensagemDeErro(criar.error) : undefined}
           aoCancelar={fecharVenda}

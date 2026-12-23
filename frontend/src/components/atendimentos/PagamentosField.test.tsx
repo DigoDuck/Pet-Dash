@@ -70,6 +70,14 @@ describe("PagamentosField", () => {
     expect(screen.queryByText(/falta/i)).not.toBeInTheDocument();
   });
 
+  // Zero igual a zero não confere nada: no formulário em branco o "Soma confere" verde
+  // aprovava uma conta que ainda não existia.
+  it("sem valor a cobrar, não diz que a soma confere", () => {
+    render(<Host devido={0} />);
+
+    expect(screen.queryByText("Soma confere")).not.toBeInTheDocument();
+  });
+
   it("no consumo de pacote diz que só o transporte é cobrado", () => {
     render(<Host devido={20} soTransporte />);
 

@@ -119,6 +119,37 @@ describe("AtendimentoForm", () => {
     await waitFor(() => expect(screen.getByLabelText("Valor do serviço")).toHaveValue("91.00"));
   });
 
+  /** Catálogo como o de produção: um serviço de atendimento e o Pacote Fidelidade. */
+  function servicosComPacote() {
+    return http.get(`${BASE}/servicos/`, () =>
+      HttpResponse.json({
+        count: 2, next: null, previous: null,
+        results: [
+          {
+            id: 1, nome: "Banho", preco_padrao: "65.00", preco_m: null, preco_g: null,
+            is_pacote: false, creditos: null, ativo: true,
+          },
+          {
+            id: 5, nome: "Pacote Fidelidade", preco_padrao: "220.00", preco_m: null, preco_g: null,
+            is_pacote: true, creditos: 4, ativo: true,
+          },
+        ],
+      }),
+    );
+  }
+
+  // Invariante 1: o Pacote Fidelidade se vende na tela de Pacotes. Como serviço de um
+  // atendimento avulso, os R$ 220 entravam no faturamento além da venda do pacote.
+  // Esta é só a metade da tela: quem garante a regra é o serializer.
+  it("não oferece o Pacote Fidelidade como serviço do atendimento", async () => {
+    server.use(servicosComPacote(), petsOk());
+
+    renderizarComProvedores(<AtendimentoForm />, { rota: "/atendimentos/novo", caminho: "/atendimentos/novo" });
+
+    await screen.findByRole("option", { name: "Banho" });
+    expect(screen.queryByRole("option", { name: "Pacote Fidelidade" })).not.toBeInTheDocument();
+  });
+
   // --- Modo edição -------------------------------------------------------------
   //
   // Nenhum destes caminhos tinha teste. O form de edição reusava a lógica de criação:
@@ -142,6 +173,72 @@ describe("AtendimentoForm", () => {
       caminho: "/atendimentos/:id/editar",
     });
   }
+
+  // Antes a edição abria um formulário em branco e editável enquanto o registro não
+  // chegava. Com a internet lenta do balcão, ela digitava por cima do que ia chegar.
+  it("na edição, o formulário só aparece depois que o registro chega", async () => {
+    server.use(
+      servicosOk(),
+      petsOk(),
+      http.get(`${BASE}/atendimentos/42/`, async () => {
+        await delay("infinite");
+        return HttpResponse.json(atendimentoExistente());
+      }),
+    );
+
+    renderizarEdicao();
+
+    expect(screen.getByText("Carregando...")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
+  });
+
+  it("atendimento que não existe diz isso e oferece a volta, sem formulário em branco", async () => {
+    server.use(
+      servicosOk(),
+      petsOk(),
+      http.get(`${BASE}/atendimentos/42/`, () =>
+        HttpResponse.json({ detail: "Não encontrado." }, { status: 404 }),
+      ),
+    );
+
+    renderizarEdicao();
+
+    expect(await screen.findByText("Atendimento não encontrado")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Voltar para Atendimentos" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
+  });
+
+  it("falha ao carregar o atendimento oferece tentar de novo", async () => {
+    server.use(
+      servicosOk(),
+      petsOk(),
+      http.get(`${BASE}/atendimentos/42/`, () => new HttpResponse(null, { status: 500 })),
+    );
+
+    renderizarEdicao();
+
+    expect(await screen.findByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
+  });
+
+  // O filtro do Pacote Fidelidade não pode esconder o serviço de um registro antigo que
+  // já aponta para ele: sem a opção, o campo cairia em "Selecione..." e a edição
+  // (corrigir o horário, por exemplo) não salvaria mais.
+  it("registro antigo com serviço de pacote mantém a opção na edição", async () => {
+    server.use(
+      servicosComPacote(),
+      petsOk(),
+      http.get(`${BASE}/atendimentos/42/`, () =>
+        HttpResponse.json(atendimentoExistente({ servico: 5, servico_nome: "Pacote Fidelidade" })),
+      ),
+      http.get(`${BASE}/pets/7/pacote-ativo/`, () => new HttpResponse(null, { status: 204 })),
+    );
+
+    renderizarEdicao();
+
+    expect(await screen.findByRole("option", { name: "Pacote Fidelidade" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Serviço")).toHaveValue("5");
+  });
 
   // Invariante 7: `Atendimento.valor` é o snapshot do que foi cobrado no dia. Abrir a
   // edição não pode reescrevê-lo com o preço do catálogo — a Patricia vem corrigir o

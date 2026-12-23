@@ -4,6 +4,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AlertasDoPet } from "../components/atendimentos/AlertasDoPet";
 import { OrigemAtendimento } from "../components/atendimentos/OrigemAtendimento";
 import { PagamentosField } from "../components/atendimentos/PagamentosField";
+import { ErroAoCarregar } from "../components/ErroAoCarregar";
+import { EstadoVazio } from "../components/EstadoVazio";
 import { Button } from "../components/ui/Button";
 import { Checkbox } from "../components/ui/Checkbox";
 import { Combobox } from "../components/ui/Combobox";
@@ -17,7 +19,7 @@ import {
 import { usePacoteAtivo } from "../hooks/usePacoteAtivo";
 import { useBuscaPets } from "../hooks/usePets";
 import { useServicos } from "../hooks/useServicos";
-import { mensagemDeErro } from "../lib/api";
+import { ApiError, mensagemDeErro } from "../lib/api";
 import { hojeISO } from "../lib/competencia";
 import { normalizarDecimal, paraNumero } from "../lib/dinheiro";
 import { ACRESCIMO_MANEJO, precoParaPorte, type AtendimentoEntrada, type Porte } from "../lib/types";
@@ -109,7 +111,14 @@ export function AtendimentoForm() {
   const servicoAtual = watch("servico");
   const manejoEspecial = watch("manejo_especial");
   const pacoteDoRegistro = watch("pacote");
-  const listaServicos = servicos.data?.results ?? [];
+  // "Pacote Fidelidade" é o que se VENDE na tela de Pacotes, não um serviço de
+  // atendimento. Escolhido aqui, virava um avulso de R$ 220 que, liberado, entrava no
+  // faturamento além da venda do pacote: a dupla contagem que a invariante 1 proíbe.
+  // A exceção é o registro antigo que já aponta para um: sem a opção dele o campo
+  // cairia em "Selecione..." e a edição não salvaria mais.
+  const listaServicos = (servicos.data?.results ?? []).filter(
+    (s) => !s.is_pacote || s.id === existente.data?.servico,
+  );
 
   // O vínculo com o pacote, na EDIÇÃO, é o que está gravado no registro — nunca o
   // recalculado a partir do pacote-ativo de agora. Recalcular era o bug: abrir o 4º
@@ -212,6 +221,48 @@ export function AtendimentoForm() {
   const aguardandoPacote = !editando && petSelecionado != null && !pacoteAtivo.isSuccess;
   const salvando = criar.isPending || atualizar.isPending;
 
+  // Na edição o formulário só aparece com o registro na mão. Antes ele abria em branco
+  // e editável: com a internet lenta ela digitava por cima do que ia chegar, e um id
+  // que não existe parecia um atendimento vazio pronto para salvar.
+  // O catálogo entra na espera porque o select de serviço precisa das opções na hora em
+  // que o `reset()` aplica o valor; chegando depois, ele ficava em "Selecione...".
+  if (editando && !existente.isSuccess) {
+    // Id que não é número nem chega a ser buscado (`enabled: id > 0`): ficaria em
+    // "Carregando..." para sempre.
+    const naoExiste =
+      !(Number(id) > 0) ||
+      (existente.error instanceof ApiError && existente.error.status === 404);
+    return (
+      <div className="max-w-2xl">
+        <h1 className="font-display text-3xl text-escuro">Editar atendimento</h1>
+        <div className="mt-6">
+          {naoExiste ? (
+            // 404 não melhora tentando de novo: o caminho útil é voltar para a lista.
+            <EstadoVazio
+              titulo="Atendimento não encontrado"
+              descricao="Confira o endereço ou volte para a lista de atendimentos."
+              acao={
+                <Button onClick={() => navigate("/atendimentos")}>Voltar para Atendimentos</Button>
+              }
+            />
+          ) : existente.isError ? (
+            <ErroAoCarregar aoTentarDeNovo={() => existente.refetch()} />
+          ) : (
+            <p className="text-sm text-neutro">Carregando...</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+  if (editando && servicos.isPending) {
+    return (
+      <div className="max-w-2xl">
+        <h1 className="font-display text-3xl text-escuro">Editar atendimento</h1>
+        <p className="mt-6 text-sm text-neutro">Carregando...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-2xl">
       <h1 className="font-display text-3xl text-escuro">
@@ -234,7 +285,9 @@ export function AtendimentoForm() {
                 label="Pet"
                 itens={itensPet}
                 valor={petSelecionado}
-                carregando={buscaPets.isFetching}
+                // O intervalo do debounce também é "buscando": sem ele a lista piscava
+                // "Nenhum pet encontrado" entre a tecla e o pedido sair.
+                carregando={buscaPets.isFetching || textoPet !== termoPet}
                 placeholder="Buscar por nome do pet ou tutor"
                 aoDigitarBusca={setTextoPet}
                 aoSelecionar={escolherPet}

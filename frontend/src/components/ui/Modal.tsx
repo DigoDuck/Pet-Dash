@@ -14,12 +14,14 @@ export function Modal({ aberto, titulo, aoFechar, children }: ModalProps) {
   return (
     <Dialog.Root open={aberto} onOpenChange={(estaAberto) => !estaAberto && aoFechar()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-escuro/50" />
+        {/* z-40/z-50: o cabeçalho do AppShell é `sticky z-10` e, sem z-index aqui,
+            ficava aceso por cima do fundo escurecido. */}
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-escuro/50" />
         {/* aria-describedby={undefined}: o título já descreve o diálogo. É o
             idiom do Radix para dispensar o Description sem o aviso de console. */}
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 flex max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-neutro-light/60 bg-creme p-4 shadow-lg sm:p-6"
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-neutro-light/60 bg-creme p-4 shadow-lg sm:p-6"
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <Dialog.Title className="font-display text-xl text-escuro">{titulo}</Dialog.Title>

@@ -24,7 +24,7 @@ export function CustosPorCategoria({ categorias }: CustosPorCategoriaProps) {
     <Card>
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-display text-xl text-escuro">Custos por categoria</h2>
-        <span className="font-mono text-sm font-semibold text-escuro">
+        <span className="shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-escuro">
           {formatarPreco(total)}
         </span>
       </div>
@@ -50,7 +50,7 @@ export function CustosPorCategoria({ categorias }: CustosPorCategoriaProps) {
                   <span className={`h-2.5 w-2.5 rounded-full ${cor(i, linha.categoria)}`} />
                   <span className="text-escuro">{linha.categoria}</span>
                 </span>
-                <span className="font-mono text-neutro">
+                <span className="shrink-0 font-mono whitespace-nowrap text-neutro">
                   {formatarPreco(linha.valor)}{" "}
                   <span className="text-xs">
                     ({Math.round((Number(linha.valor) / total) * 100)}%)

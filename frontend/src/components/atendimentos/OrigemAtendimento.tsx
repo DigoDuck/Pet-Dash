@@ -120,7 +120,7 @@ function Acao({ onClick, children }: { onClick: () => void; children: ReactNode 
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 rounded text-sm font-medium text-marsala hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro pointer-coarse:min-h-11"
+      className="shrink-0 rounded text-sm font-medium text-marsala hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marsala pointer-coarse:min-h-11"
     >
       {children}
     </button>

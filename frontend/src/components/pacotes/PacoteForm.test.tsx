@@ -84,6 +84,17 @@ describe("PacoteForm", () => {
     await waitFor(() => expect(screen.getByLabelText("Validade")).toHaveValue("2026-02-28"));
   });
 
+  // O relógio do teste está em julho. A página de Pacotes mostrando fevereiro tem que
+  // abrir a venda em fevereiro, como já fazem o custo e a retirada.
+  it("abre no mês que a página está mostrando, não no mês corrente", async () => {
+    renderizar(
+      <PacoteForm mesPadrao="2026-02" aoSalvar={vi.fn()} enviando={false} aoCancelar={vi.fn()} />,
+    );
+
+    expect(await screen.findByLabelText("Mês do pacote")).toHaveValue("2026-02");
+    expect(screen.getByLabelText("Validade")).toHaveValue("2026-02-28");
+  });
+
   it("envia a competência como dia 1 e os números convertidos", async () => {
     const aoSalvar = vi.fn();
     renderizar(<PacoteForm aoSalvar={aoSalvar} enviando={false} aoCancelar={vi.fn()} />);
