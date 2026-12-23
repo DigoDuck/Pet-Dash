@@ -115,7 +115,7 @@ export function CustosSecao({ mes }: { mes: string }) {
                       <td className="hidden px-2 py-4 text-neutro md:table-cell">
                         {custo.categoria || "—"}
                       </td>
-                      <td className="px-2 py-4 text-right font-mono font-semibold text-escuro">
+                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
                         {formatarPreco(custo.valor)}
                       </td>
                       <td className="px-6 py-4">

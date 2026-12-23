@@ -47,7 +47,7 @@ export function HistoricoTabela({ atendimentos }: { atendimentos: Atendimento[] 
               <td className="hidden px-2 py-4 md:table-cell">
                 <Badge variant={VARIANTE_STATUS[a.status]}>{a.status}</Badge>
               </td>
-              <td className="px-6 py-4 text-right font-mono font-semibold text-escuro">
+              <td className="px-6 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
                 {formatarPreco(a.valor)}
                 {/* Mesmo aviso da lista de atendimentos: o valor do consumo é referência. */}
                 {a.pacote !== null && (

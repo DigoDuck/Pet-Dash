@@ -89,7 +89,7 @@ export function RetiradasSecao({ mes }: { mes: string }) {
                       <td className="hidden px-2 py-4 font-mono text-neutro md:table-cell">
                         {formatarData(retirada.data)}
                       </td>
-                      <td className="px-2 py-4 text-right font-mono font-semibold text-escuro">
+                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
                         {formatarPreco(retirada.valor)}
                       </td>
                       <td className="px-6 py-4">

@@ -114,7 +114,7 @@ export function Servicos() {
                           {servico.is_pacote ? `Pacote · ${servico.creditos} créditos` : "Avulso"}
                         </Badge>
                       </td>
-                      <td className="px-2 py-4 text-right font-mono font-semibold text-escuro">
+                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
                         {formatarPreco(servico.preco_padrao)}
                       </td>
                       <td className="px-6 py-4">
