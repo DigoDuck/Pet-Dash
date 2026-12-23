@@ -145,7 +145,7 @@ export function Combobox({
           }}
           onFocus={() => setAberto(true)}
           onKeyDown={aoTeclar}
-          className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-escuro outline-none focus:border-marsala focus:ring-2 focus:ring-marsala/20 pointer-coarse:text-base ${
+          className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-escuro outline-none placeholder:text-neutro focus:border-marsala focus:ring-2 focus:ring-marsala/20 pointer-coarse:text-base ${
             error ? "border-erro" : "border-neutro/75"
           }`}
         />
@@ -155,7 +155,8 @@ export function Combobox({
                 ref={lista}
                 id={listId}
                 role="listbox"
-                className="z-10 overflow-auto rounded-lg border border-neutro-light bg-white shadow-lg"
+                // Acima do Modal (z-50): o PacoteForm abre este campo dentro de um.
+                className="z-60 overflow-auto rounded-lg border border-neutro-light bg-white shadow-lg"
                 style={{
                   bottom: posicaoLista.bottom,
                   maxHeight: posicaoLista.maxHeight,
@@ -167,8 +168,14 @@ export function Combobox({
                 }}
               >
                 {carregando && <li className="px-3 py-2 text-sm text-neutro">Buscando...</li>}
+                {/* Sem nada digitado a busca nem rodou: "nenhum pet encontrado" ali era
+                    falso, e era a primeira coisa que ela lia ao tocar no campo. */}
                 {!carregando && itens.length === 0 && (
-                  <li className="px-3 py-2 text-sm text-neutro">Nenhum pet encontrado</li>
+                  <li className="px-3 py-2 text-sm text-neutro">
+                    {texto.trim() === ""
+                      ? "Digite o nome do pet ou do tutor"
+                      : "Nenhum pet encontrado"}
+                  </li>
                 )}
                 {itens.map((item, i) => (
                   <li

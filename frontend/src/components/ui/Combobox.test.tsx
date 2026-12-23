@@ -54,6 +54,23 @@ describe("Combobox", () => {
     expect(aoDigitarBusca).toHaveBeenCalledWith("Lu");
   });
 
+  // Sem nada digitado a busca nem rodou: "Nenhum pet encontrado" ali era falso, e era
+  // a primeira coisa que a Patricia lia ao tocar no campo.
+  it("ao abrir sem digitar, orienta em vez de dizer que não achou", async () => {
+    render(
+      <Combobox label="Pet" itens={[]} valor={null} aoSelecionar={vi.fn()} aoDigitarBusca={vi.fn()} />,
+    );
+
+    await userEvent.click(screen.getByLabelText("Pet"));
+
+    expect(screen.getByText("Digite o nome do pet ou do tutor")).toBeInTheDocument();
+    expect(screen.queryByText("Nenhum pet encontrado")).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Pet"), "xyz");
+
+    expect(screen.getByText("Nenhum pet encontrado")).toBeInTheDocument();
+  });
+
   it("seleciona um item pelo clique", async () => {
     const aoSelecionar = vi.fn();
     render(

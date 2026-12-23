@@ -40,9 +40,10 @@ export function PagamentosField({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-escuro">Pagamentos</span>
+        {/* `secondary`: como `ghost` era só um texto solto e não parecia clicável. */}
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
           onClick={() => append({ metodo: "Pix", valor: "" })}
         >
           Adicionar pagamento
@@ -79,7 +80,7 @@ export function PagamentosField({
               id={`pag-valor-${i}`}
               inputMode="decimal"
               placeholder="0,00"
-              className="rounded-lg border border-neutro/75 bg-white px-3 py-2 text-sm text-escuro pointer-coarse:min-h-11 pointer-coarse:text-base"
+              className="rounded-lg border border-neutro/75 bg-white px-3 py-2 text-sm text-escuro placeholder:text-neutro pointer-coarse:min-h-11 pointer-coarse:text-base"
               {...register(`pagamentos.${i}.valor`)}
             />
           </div>
@@ -91,21 +92,25 @@ export function PagamentosField({
 
       {/* O total a cobrar fica explícito: sem ele, a Patricia vê "Falta R$ 20,00"
           depois de lançar o valor do banho e não entende que o que falta é a corrida. */}
-      <div className="flex items-center justify-between text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
         <span className="text-neutro">
           {soTransporte ? "Total a cobrar (só o transporte)" : "Total a cobrar"}:{" "}
-          <span className="font-mono text-escuro">{formatarPreco(valorDevido)}</span>
+          <span className="font-mono whitespace-nowrap text-escuro">
+            {formatarPreco(valorDevido)}
+          </span>
         </span>
         {/* Nada lançado ainda não é erro: o "Falta" vermelho no formulário em branco
             acusava antes de ela fazer qualquer coisa. */}
         {soma === 0 && diferenca > 0 ? (
           <span className="text-neutro">Adicione como foi pago</span>
         ) : diferenca === 0 ? (
-          <span className="text-sucesso">Soma confere</span>
+          // Zero igual a zero não confere nada: sem valor a cobrar, o "Soma confere"
+          // verde aparecia no formulário em branco aprovando uma conta que não existe.
+          valorDevido > 0 && <span className="text-sucesso">Soma confere</span>
         ) : diferenca > 0 ? (
-          <span className="text-erro">Falta {formatarPreco(diferenca)}</span>
+          <span className="whitespace-nowrap text-erro">Falta {formatarPreco(diferenca)}</span>
         ) : (
-          <span className="text-erro">Sobra {formatarPreco(-diferenca)}</span>
+          <span className="whitespace-nowrap text-erro">Sobra {formatarPreco(-diferenca)}</span>
         )}
       </div>
     </div>
