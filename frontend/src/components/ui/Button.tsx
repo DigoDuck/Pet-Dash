@@ -4,9 +4,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dangerGhost";
 
 const variants: Record<Variant, string> = {
   primary: "bg-marsala text-creme hover:bg-marsala-light",
-  secondary: "border border-realce text-realce hover:bg-marsala/5",
+  secondary: "border border-realce text-realce hover:bg-marsala/5 dark:hover:bg-realce/10",
   ghost: "text-tinta hover:bg-neutro-light/40",
-  danger: "bg-erro text-creme hover:bg-erro/90",
+  danger: "bg-erro text-creme hover:bg-erro/90 dark:text-escuro",
   // Ação destrutiva repetida em cada linha de tabela. Sólido, o "Excluir" virava o
   // elemento mais alto da página, nove vezes. A confirmação continua `danger`: é lá que
   // o peso vermelho pertence.

@@ -7,10 +7,10 @@ type Variant = "vip" | "sucesso" | "erro" | "pendente" | "neutro";
 // `pendente` é exclusivo do status Pendente; tipo e origem (Avulso, Fixo) usam `neutro`,
 // senão a mesma cor diz duas coisas na mesma linha.
 const variants: Record<Variant, string> = {
-  vip: "border border-ouro/60 bg-ouro/15 text-marsala-dark",
+  vip: "border border-ouro/60 bg-ouro/15 text-marsala-dark dark:text-ouro",
   sucesso: "border border-sucesso/30 bg-sucesso/5 text-sucesso",
   erro: "bg-erro/10 text-erro",
-  pendente: "bg-ouro-light/40 text-tinta-suave",
+  pendente: "bg-ouro-light/40 text-tinta-suave dark:bg-ouro/20 dark:text-ouro-light",
   neutro: "bg-neutro-light/40 text-tinta-suave",
 };
 

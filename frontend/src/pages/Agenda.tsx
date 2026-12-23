@@ -72,7 +72,7 @@ function comRaias(doDia: Atendimento[]) {
 // Texto sempre escuro sobre fundo claro: o VIP e o horário passam no AA em todos.
 const CORES: Record<Atendimento["status"], string> = {
   Liberado: "border border-sucesso/40 bg-sucesso/10 text-tinta",
-  Pendente: "border border-ouro/60 bg-ouro-light/50 text-tinta",
+  Pendente: "border border-ouro/60 bg-ouro-light/50 text-tinta dark:bg-ouro/20",
   Cancelado: "border border-dashed border-neutro-light bg-papel text-neutro line-through",
 };
 

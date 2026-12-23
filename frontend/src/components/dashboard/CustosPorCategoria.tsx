@@ -4,7 +4,13 @@ import { Card } from "../ui/Card";
 
 /** Marsala domina, ouro aparece pouco (proporção da marca). A cauda ("Outros") fica
  *  em neutro, para não competir com as categorias que a Patricia de fato nomeou. */
-const CORES = ["bg-marsala", "bg-marsala-light", "bg-ouro", "bg-ouro-muted", "bg-neutro"];
+const CORES = [
+  "bg-marsala dark:bg-realce",
+  "bg-marsala-light",
+  "bg-ouro",
+  "bg-ouro-muted",
+  "bg-neutro",
+];
 const COR_OUTROS = "bg-neutro-light";
 
 function cor(indice: number, categoria: string): string {

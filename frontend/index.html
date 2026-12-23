@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#faf6f1" />
+    <script>
+      // Antes do CSS, para a tela não piscar clara no tema escuro. Sem escolha salva,
+      // segue o sistema. A chave e as cores são as mesmas de src/lib/tema.ts.
+      (function () {
+        var salvo = null;
+        try {
+          salvo = localStorage.getItem("petdash.tema");
+        } catch (e) {}
+        var escuro = salvo ? salvo === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        if (!escuro) return;
+        document.documentElement.dataset.theme = "dark";
+        document.querySelector('meta[name="theme-color"]').content = "#151210";
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -41,7 +41,7 @@ export function GraficoMensal({ serie, mesSelecionado }: GraficoMensalProps) {
         </div>
         <div className="flex items-center gap-4 text-xs text-neutro">
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-marsala" /> Faturamento
+            <span className="h-2.5 w-2.5 rounded-sm bg-marsala dark:bg-realce" /> Faturamento
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-ouro" /> Custos
@@ -64,7 +64,7 @@ export function GraficoMensal({ serie, mesSelecionado }: GraficoMensalProps) {
               >
                 <Barra
                   percentual={alturaPercentual(Number(ponto.faturamento), maximo)}
-                  cor="bg-marsala"
+                  cor="bg-marsala dark:bg-realce"
                 />
                 <Barra percentual={alturaPercentual(Number(ponto.custos), maximo)} cor="bg-ouro" />
               </div>

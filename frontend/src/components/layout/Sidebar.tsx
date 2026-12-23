@@ -3,14 +3,17 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  Moon,
   Package,
   PawPrint,
   Scissors,
+  Sun,
   Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { logout } from "../../lib/api";
+import { definirTema, useTema } from "../../lib/tema";
 
 interface ItemNav {
   to: string;
@@ -74,8 +77,12 @@ function GrupoNav({ titulo, itens }: { titulo: string; itens: ItemNav[] }) {
   );
 }
 
+const ITEM_RODAPE =
+  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-creme/60 transition-colors hover:bg-escuro-suave hover:text-creme pointer-coarse:min-h-11";
+
 export function Sidebar() {
   const navigate = useNavigate();
+  const escuro = useTema() === "dark";
   return (
     <aside className="flex h-full w-full flex-col border-r border-escuro-suave bg-escuro text-creme">
       <div className="flex items-center gap-3 border-b border-escuro-suave px-6 py-6">
@@ -94,17 +101,32 @@ export function Sidebar() {
         <GrupoNav titulo="Gestão" itens={navGestao} />
       </nav>
 
-      <button
-        type="button"
-        onClick={() => {
-          logout();
-          navigate("/login");
-        }}
-        className="m-4 flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-creme/60 transition-colors hover:bg-escuro-suave hover:text-creme pointer-coarse:min-h-11"
-      >
-        <LogOut className="h-4 w-4" strokeWidth={1.75} />
-        Sair
-      </button>
+      <div className="space-y-0.5 p-4">
+        {/* O rótulo diz o que o clique faz, não o estado atual. */}
+        <button
+          type="button"
+          onClick={() => definirTema(escuro ? "light" : "dark")}
+          className={ITEM_RODAPE}
+        >
+          {escuro ? (
+            <Sun className="h-4 w-4" strokeWidth={1.75} />
+          ) : (
+            <Moon className="h-4 w-4" strokeWidth={1.75} />
+          )}
+          {escuro ? "Modo claro" : "Modo escuro"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate("/login");
+          }}
+          className={ITEM_RODAPE}
+        >
+          <LogOut className="h-4 w-4" strokeWidth={1.75} />
+          Sair
+        </button>
+      </div>
     </aside>
   );
 }
