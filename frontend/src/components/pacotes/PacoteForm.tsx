@@ -145,7 +145,7 @@ export function PacoteForm({
 
       {editando ? (
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-escuro">Pet</span>
+          <span className="text-sm font-medium text-tinta">Pet</span>
           <p className="text-sm text-neutro">
             {inicial.pet_nome} · {inicial.tutor_nome}
           </p>

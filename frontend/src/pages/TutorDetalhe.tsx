@@ -46,7 +46,7 @@ export function TutorDetalhe() {
   return (
     <div>
       <nav aria-label="Caminho" className="text-sm text-neutro">
-        <Link to="/clientes" className="inline-flex items-center hover:text-marsala pointer-coarse:min-h-11">
+        <Link to="/clientes" className="inline-flex items-center hover:text-realce pointer-coarse:min-h-11">
           Clientes
         </Link>{" "}
         / {tutor.data.nome}
@@ -54,7 +54,7 @@ export function TutorDetalhe() {
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-escuro">{tutor.data.nome}</h1>
+          <h1 className="font-display text-3xl text-tinta">{tutor.data.nome}</h1>
           <p className="mt-1 text-sm text-neutro">
             <span className="font-mono">{tutor.data.telefone}</span>
             {tutor.data.email && ` · ${tutor.data.email}`}
@@ -75,7 +75,7 @@ export function TutorDetalhe() {
       </div>
 
       <div className="mt-10 flex items-center justify-between gap-4">
-        <h2 className="font-display text-xl text-escuro">Pets</h2>
+        <h2 className="font-display text-xl text-tinta">Pets</h2>
         <Button onClick={() => setNovoPet(true)}>Novo pet</Button>
       </div>
 

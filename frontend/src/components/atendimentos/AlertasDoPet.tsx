@@ -18,8 +18,8 @@ export function AlertasDoPet({ agressivo, otite, problemaPele }: AlertasDoPetPro
 
   return (
     <div className="rounded-lg border border-erro/30 bg-erro/5 p-4">
-      <p className="text-sm font-medium text-escuro">Alertas deste pet</p>
-      <ul className="mt-1 list-disc pl-5 text-sm text-escuro-suave">
+      <p className="text-sm font-medium text-tinta">Alertas deste pet</p>
+      <ul className="mt-1 list-disc pl-5 text-sm text-tinta-suave">
         {alertas.map((alerta) => (
           <li key={alerta}>{alerta}</li>
         ))}

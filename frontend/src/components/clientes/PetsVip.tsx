@@ -14,7 +14,7 @@ export function PetsVip({ pets }: PetsVipProps) {
   return (
     <Card>
       <div className="flex items-center gap-2">
-        <h2 className="font-display text-xl text-escuro">Pets VIP</h2>
+        <h2 className="font-display text-xl text-tinta">Pets VIP</h2>
         <Badge variant="vip">{pets.length}</Badge>
       </div>
       <p className="mt-1 text-sm text-neutro">3+ visitas ou R$ 500+ no mês</p>
@@ -28,14 +28,14 @@ export function PetsVip({ pets }: PetsVipProps) {
               <span className="min-w-0">
                 <Link
                   to={`/pets/${pet.id}`}
-                  className="block truncate text-escuro hover:text-marsala hover:underline"
+                  className="block truncate text-tinta hover:text-realce hover:underline"
                 >
                   {pet.nome}
                 </Link>
                 <span className="block truncate text-xs text-neutro">{pet.tutor_nome}</span>
               </span>
               <span className="shrink-0 text-right">
-                <span className="block font-mono font-semibold text-escuro">
+                <span className="block font-mono font-semibold text-tinta">
                   {formatarPreco(pet.total_gasto)}
                 </span>
                 <span className="block text-xs text-neutro">

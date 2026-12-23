@@ -36,12 +36,12 @@ export function GraficoMensal({ serie, mesSelecionado }: GraficoMensalProps) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-display text-xl text-escuro">Fluxo de caixa</h2>
+          <h2 className="font-display text-xl text-tinta">Fluxo de caixa</h2>
           <p className="mt-1 text-sm text-neutro">Últimos {serie.length} meses</p>
         </div>
         <div className="flex items-center gap-4 text-xs text-neutro">
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-marsala" /> Faturamento
+            <span className="h-2.5 w-2.5 rounded-sm bg-marsala dark:bg-realce" /> Faturamento
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-ouro" /> Custos
@@ -64,13 +64,13 @@ export function GraficoMensal({ serie, mesSelecionado }: GraficoMensalProps) {
               >
                 <Barra
                   percentual={alturaPercentual(Number(ponto.faturamento), maximo)}
-                  cor="bg-marsala"
+                  cor="bg-marsala dark:bg-realce"
                 />
                 <Barra percentual={alturaPercentual(Number(ponto.custos), maximo)} cor="bg-ouro" />
               </div>
               <span
                 className={`text-center text-[11px] ${
-                  selecionado ? "font-semibold text-marsala" : "text-neutro"
+                  selecionado ? "font-semibold text-realce" : "text-neutro"
                 }`}
               >
                 {mesCurto(ponto.competencia)}

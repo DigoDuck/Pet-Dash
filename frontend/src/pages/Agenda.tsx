@@ -71,9 +71,9 @@ function comRaias(doDia: Atendimento[]) {
 // fundo), o que deixava o que ainda falta fazer como o card menos visível da semana.
 // Texto sempre escuro sobre fundo claro: o VIP e o horário passam no AA em todos.
 const CORES: Record<Atendimento["status"], string> = {
-  Liberado: "border border-sucesso/40 bg-sucesso/10 text-escuro",
-  Pendente: "border border-ouro/60 bg-ouro-light/50 text-escuro",
-  Cancelado: "border border-dashed border-neutro-light bg-creme text-neutro line-through",
+  Liberado: "border border-sucesso/40 bg-sucesso/10 text-tinta",
+  Pendente: "border border-ouro/60 bg-ouro-light/50 text-tinta dark:bg-ouro/20",
+  Cancelado: "border border-dashed border-neutro-light bg-papel text-neutro line-through",
 };
 
 export function Agenda() {
@@ -110,7 +110,7 @@ export function Agenda() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-escuro">Agenda</h1>
+        <h1 className="font-display text-3xl text-tinta">Agenda</h1>
         <Button onClick={() => navigate("/atendimentos/novo")}>
           <Plus className="h-4 w-4" /> Novo atendimento
         </Button>
@@ -121,14 +121,14 @@ export function Agenda() {
           type="button"
           aria-label="Semana anterior"
           onClick={() => setTerca(somarDias(terca, -7))}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutro-light bg-creme text-neutro hover:text-escuro pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutro-light bg-papel text-neutro hover:text-tinta pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
         {/* aria-live: trocar de semana pelas setas não anunciava nada ao leitor de tela. */}
         <span
           aria-live="polite"
-          className="rounded-lg border border-neutro-light bg-creme px-4 py-2 text-sm font-semibold text-escuro"
+          className="rounded-lg border border-neutro-light bg-papel px-4 py-2 text-sm font-semibold text-tinta"
         >
           {formatarData(terca)} – {formatarData(fim)}
         </span>
@@ -136,7 +136,7 @@ export function Agenda() {
           type="button"
           aria-label="Próxima semana"
           onClick={() => setTerca(somarDias(terca, 7))}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutro-light bg-creme text-neutro hover:text-escuro pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutro-light bg-papel text-neutro hover:text-tinta pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -148,11 +148,11 @@ export function Agenda() {
       {/* A busca não pagina (ver useAgenda): se a semana passar do PAGE_SIZE, o excedente
           não é desenhado — avisar é o que impede o corte de virar double-booking mudo. */}
       {data && data.count > atendimentos.length && (
-        <p className="mt-6 rounded-lg border border-ouro/40 bg-ouro/10 px-4 py-2 text-sm text-escuro">
+        <p className="mt-6 rounded-lg border border-ouro/40 bg-ouro/10 px-4 py-2 text-sm text-tinta">
           {/* "a agenda", não "a grade": abaixo de lg a grade nem existe, e o aviso
               precisa fazer sentido nas duas visões. */}
           Esta semana tem {data.count} atendimentos e a agenda mostra apenas {atendimentos.length}.
-          Veja o restante na <Link to="/atendimentos" className="font-semibold text-marsala hover:underline">lista de atendimentos</Link>.
+          Veja o restante na <Link to="/atendimentos" className="font-semibold text-realce hover:underline">lista de atendimentos</Link>.
         </p>
       )}
 
@@ -171,7 +171,7 @@ export function Agenda() {
             Não é esconder função: são os mesmos atendimentos, com os mesmos links. */}
         <section
           aria-label="Semana em grade"
-          className="mt-6 hidden overflow-x-auto rounded-xl border border-neutro-light/60 bg-creme lg:block"
+          className="mt-6 hidden overflow-x-auto rounded-xl border border-neutro-light/60 bg-papel lg:block"
         >
           <div
             className="grid min-w-180"
@@ -187,7 +187,7 @@ export function Agenda() {
               >
                 <div
                   className={`text-[10px] font-semibold tracking-[0.12em] uppercase ${
-                    dia === hoje ? "text-marsala" : "text-neutro"
+                    dia === hoje ? "text-realce" : "text-neutro"
                   }`}
                 >
                   {diaCurto(dia)}
@@ -195,7 +195,7 @@ export function Agenda() {
                 </div>
                 <div
                   className={`mt-1 font-display text-xl ${
-                    dia === hoje ? "text-marsala" : "text-escuro"
+                    dia === hoje ? "text-realce" : "text-tinta"
                   }`}
                 >
                   {dia.slice(8)}
@@ -278,7 +278,7 @@ export function Agenda() {
               <div key={dia} className="mt-6 first:mt-0">
                 <h2
                   className={`text-[10px] font-semibold tracking-[0.12em] uppercase ${
-                    dia === hoje ? "text-marsala" : "text-neutro"
+                    dia === hoje ? "text-realce" : "text-neutro"
                   }`}
                 >
                   {diaCurto(dia)} {dia.slice(8)}
@@ -334,7 +334,7 @@ export function Agenda() {
         <div className="mt-10">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-xl text-escuro">Próximos atendimentos</h2>
+              <h2 className="font-display text-xl text-tinta">Próximos atendimentos</h2>
               {/* Diz para que a tabela serve: no celular ela repete a lista de cima, e
                   sem o motivo parecia duplicada. */}
               <p className="mt-1 text-xs text-neutro">
@@ -344,7 +344,7 @@ export function Agenda() {
             </div>
             <Link
               to="/atendimentos"
-              className="text-sm font-semibold text-marsala hover:underline"
+              className="text-sm font-semibold text-realce hover:underline"
             >
               Ver todos →
             </Link>

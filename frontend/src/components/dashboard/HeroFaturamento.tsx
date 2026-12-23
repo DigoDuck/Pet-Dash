@@ -23,7 +23,7 @@ interface HeroFaturamentoProps {
 
 /** O número-manchete do mês, na cor da marca.
  *
- *  Não reusa o `Card`: ele fixa `bg-creme`, e empilhar `bg-marsala` por cima seria um
+ *  Não reusa o `Card`: ele fixa `bg-papel`, e empilhar `bg-marsala` por cima seria um
  *  conflito de classe resolvido pela ordem do CSS gerado, não pela ordem no atributo —
  *  consertar isso pediria `tailwind-merge`, uma dependência inteira por um componente
  *  usado uma vez.

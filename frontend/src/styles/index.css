@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` segue o atributo no <html>, não o sistema: a Patricia escolhe pelo botão do menu. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-marsala: #7b2332;
   --color-marsala-light: #9b3344;
@@ -16,9 +19,38 @@
   --color-sucesso: #3d7a4a;
   --color-erro: #b83c3c;
 
+  /* Tokens por papel: dizem para que a cor serve, não qual ela é. No tema claro valem o
+     mesmo que o literal que substituem (creme, branco, escuro, escuro-suave, marsala). */
+  --color-papel: #fdf8f0;
+  --color-campo: #ffffff;
+  --color-tinta: #1c1917;
+  --color-tinta-suave: #2e2926;
+  --color-realce: #7b2332;
+
   --font-display: "DM Serif Display", serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Tema escuro: os tokens abaixo trocam de valor e as classes continuam as mesmas. Ficam de
+   fora creme, escuro, escuro-suave, ouro e marsala-dark, que são literais: vivem sobre
+   preenchimento fixo (botão marsala, sidebar, selo dourado) e não podem inverter junto.
+   Cada par texto/fundo daqui é conferido em contraste.test.ts. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-fundo: #151210;
+  --color-papel: #211c19;
+  --color-campo: #2b2622;
+  --color-tinta: #f2ebe1;
+  --color-tinta-suave: #ddd3c7;
+  --color-neutro: #a69d95;
+  --color-neutro-light: #463f3a;
+  --color-realce: #e8a3ae;
+  --color-marsala: #8f2c3d;
+  --color-marsala-light: #b8475a;
+  --color-sucesso: #8cc79a;
+  --color-erro: #f09090;
 }
 
 @keyframes menu-mobile-entra {

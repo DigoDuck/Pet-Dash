@@ -4,7 +4,13 @@ import { Card } from "../ui/Card";
 
 /** Marsala domina, ouro aparece pouco (proporção da marca). A cauda ("Outros") fica
  *  em neutro, para não competir com as categorias que a Patricia de fato nomeou. */
-const CORES = ["bg-marsala", "bg-marsala-light", "bg-ouro", "bg-ouro-muted", "bg-neutro"];
+const CORES = [
+  "bg-marsala dark:bg-realce",
+  "bg-marsala-light",
+  "bg-ouro",
+  "bg-ouro-muted",
+  "bg-neutro",
+];
 const COR_OUTROS = "bg-neutro-light";
 
 function cor(indice: number, categoria: string): string {
@@ -23,8 +29,8 @@ export function CustosPorCategoria({ categorias }: CustosPorCategoriaProps) {
   return (
     <Card>
       <div className="flex items-start justify-between gap-2">
-        <h2 className="font-display text-xl text-escuro">Custos por categoria</h2>
-        <span className="shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-escuro">
+        <h2 className="font-display text-xl text-tinta">Custos por categoria</h2>
+        <span className="shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-tinta">
           {formatarPreco(total)}
         </span>
       </div>
@@ -48,7 +54,7 @@ export function CustosPorCategoria({ categorias }: CustosPorCategoriaProps) {
               <li key={linha.categoria} className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-2.5">
                   <span className={`h-2.5 w-2.5 rounded-full ${cor(i, linha.categoria)}`} />
-                  <span className="text-escuro">{linha.categoria}</span>
+                  <span className="text-tinta">{linha.categoria}</span>
                 </span>
                 <span className="shrink-0 font-mono whitespace-nowrap text-neutro">
                   {formatarPreco(linha.valor)}{" "}

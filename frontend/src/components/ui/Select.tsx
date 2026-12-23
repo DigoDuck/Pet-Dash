@@ -10,13 +10,13 @@ export function Select({ label, error, id, className = "", ...props }: SelectPro
   const selectId = id ?? props.name ?? gerado;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={selectId} className="text-sm font-medium text-escuro">
+      <label htmlFor={selectId} className="text-sm font-medium text-tinta">
         {label}
       </label>
       <select
         id={selectId}
         aria-invalid={error ? true : undefined}
-        className={`rounded-lg border bg-white px-3 py-2 text-sm text-escuro transition-colors outline-none focus:border-marsala focus:ring-2 focus:ring-marsala/20 pointer-coarse:text-base ${
+        className={`rounded-lg border bg-campo px-3 py-2 text-sm text-tinta transition-colors outline-none focus:border-realce focus:ring-2 focus:ring-realce/20 pointer-coarse:text-base ${
           error ? "border-erro" : "border-neutro/75"
         } ${className}`}
         {...props}

@@ -33,7 +33,7 @@ interface TransacoesRecentesProps {
 export function TransacoesRecentes({ transacoes }: TransacoesRecentesProps) {
   return (
     <Card>
-      <h2 className="font-display text-xl text-escuro">Movimentações recentes</h2>
+      <h2 className="font-display text-xl text-tinta">Movimentações recentes</h2>
       {/* Sem esta linha, a Patricia conta 4 banhos de pacote no mês, vê só a venda no
           feed e conclui que o sistema perdeu atendimentos. */}
       <p className="mt-1 text-sm text-neutro">
@@ -54,12 +54,12 @@ export function TransacoesRecentes({ transacoes }: TransacoesRecentesProps) {
                 <span className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutro-light/40 text-sm font-semibold text-escuro"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutro-light/40 text-sm font-semibold text-tinta"
                   >
                     {transacao.descricao.charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm text-escuro">
+                    <span className="block truncate text-sm text-tinta">
                       {transacao.descricao}
                     </span>
                     <span className="block text-xs text-neutro">
@@ -69,7 +69,7 @@ export function TransacoesRecentes({ transacoes }: TransacoesRecentesProps) {
                 </span>
                 <span
                   className={`shrink-0 font-mono text-sm font-semibold ${
-                    entrada ? "text-sucesso" : "text-marsala"
+                    entrada ? "text-sucesso" : "text-realce"
                   }`}
                 >
                   {entrada ? "+" : "−"} {formatarPreco(transacao.valor)}

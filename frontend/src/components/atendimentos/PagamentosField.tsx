@@ -39,7 +39,7 @@ export function PagamentosField({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-escuro">Pagamentos</span>
+        <span className="text-sm font-medium text-tinta">Pagamentos</span>
         {/* `secondary`: como `ghost` era só um texto solto e não parecia clicável. */}
         <Button
           type="button"
@@ -57,12 +57,12 @@ export function PagamentosField({
       {fields.map((field, i) => (
         <div key={field.id} className="flex flex-wrap items-end gap-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`pag-metodo-${i}`} className="text-sm font-medium text-escuro">
+            <label htmlFor={`pag-metodo-${i}`} className="text-sm font-medium text-tinta">
               Forma de pagamento
             </label>
             <select
               id={`pag-metodo-${i}`}
-              className="rounded-lg border border-neutro/75 bg-white px-3 py-2 text-sm text-escuro pointer-coarse:min-h-11 pointer-coarse:text-base"
+              className="rounded-lg border border-neutro/75 bg-campo px-3 py-2 text-sm text-tinta pointer-coarse:min-h-11 pointer-coarse:text-base"
               {...register(`pagamentos.${i}.metodo`)}
             >
               {METODOS.map((m) => (
@@ -73,14 +73,14 @@ export function PagamentosField({
             </select>
           </div>
           <div className="flex flex-1 flex-col gap-1.5">
-            <label htmlFor={`pag-valor-${i}`} className="text-sm font-medium text-escuro">
+            <label htmlFor={`pag-valor-${i}`} className="text-sm font-medium text-tinta">
               Valor
             </label>
             <input
               id={`pag-valor-${i}`}
               inputMode="decimal"
               placeholder="0,00"
-              className="rounded-lg border border-neutro/75 bg-white px-3 py-2 text-sm text-escuro placeholder:text-neutro pointer-coarse:min-h-11 pointer-coarse:text-base"
+              className="rounded-lg border border-neutro/75 bg-campo px-3 py-2 text-sm text-tinta placeholder:text-neutro pointer-coarse:min-h-11 pointer-coarse:text-base"
               {...register(`pagamentos.${i}.valor`)}
             />
           </div>
@@ -95,7 +95,7 @@ export function PagamentosField({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
         <span className="text-neutro">
           {soTransporte ? "Total a cobrar (só o transporte)" : "Total a cobrar"}:{" "}
-          <span className="font-mono whitespace-nowrap text-escuro">
+          <span className="font-mono whitespace-nowrap text-tinta">
             {formatarPreco(valorDevido)}
           </span>
         </span>

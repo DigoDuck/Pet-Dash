@@ -12,13 +12,13 @@ export function Input({ label, error, id, className = "", ...props }: InputProps
   const inputId = id ?? props.name ?? gerado;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-escuro">
+      <label htmlFor={inputId} className="text-sm font-medium text-tinta">
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
-        className={`rounded-lg border bg-white px-3 py-2 text-sm text-escuro transition-colors outline-none placeholder:text-neutro focus:border-marsala focus:ring-2 focus:ring-marsala/20 pointer-coarse:text-base ${
+        className={`rounded-lg border bg-campo px-3 py-2 text-sm text-tinta transition-colors outline-none placeholder:text-neutro focus:border-realce focus:ring-2 focus:ring-realce/20 pointer-coarse:text-base ${
           error ? "border-erro" : "border-neutro/75"
         } ${className}`}
         {...props}

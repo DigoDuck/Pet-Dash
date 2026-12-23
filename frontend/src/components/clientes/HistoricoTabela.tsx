@@ -11,7 +11,7 @@ const VARIANTE_STATUS: Record<StatusAtendimento, "sucesso" | "pendente" | "erro"
 
 export function HistoricoTabela({ atendimentos }: { atendimentos: Atendimento[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-creme">
+    <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-papel">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-[10px] tracking-[0.12em] text-neutro uppercase">
@@ -26,13 +26,13 @@ export function HistoricoTabela({ atendimentos }: { atendimentos: Atendimento[] 
           {atendimentos.map((a) => (
             <tr
               key={a.id}
-              className="border-t border-neutro-light/60 transition-colors hover:bg-creme/50"
+              className="border-t border-neutro-light/60 transition-colors hover:bg-papel/50"
             >
-              <td className="px-6 py-4 font-mono text-escuro">{formatarData(a.data)}</td>
+              <td className="px-6 py-4 font-mono text-tinta">{formatarData(a.data)}</td>
               {/* Abaixo de `md`, origem e status se dobram sob o serviço: com cinco
                   colunas, o Valor ficava fora da tela no celular. */}
               <td className="px-2 py-4">
-                <span className="font-medium text-escuro">{a.servico_nome}</span>
+                <span className="font-medium text-tinta">{a.servico_nome}</span>
                 <span className="mt-1.5 flex flex-wrap gap-1.5 md:hidden">
                   <Badge variant={VARIANTE_STATUS[a.status]}>{a.status}</Badge>
                   <Badge variant="neutro">{a.pacote !== null ? "Pacote" : "Avulso"}</Badge>
@@ -47,7 +47,7 @@ export function HistoricoTabela({ atendimentos }: { atendimentos: Atendimento[] 
               <td className="hidden px-2 py-4 md:table-cell">
                 <Badge variant={VARIANTE_STATUS[a.status]}>{a.status}</Badge>
               </td>
-              <td className="px-6 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
+              <td className="px-6 py-4 text-right font-mono font-semibold whitespace-nowrap text-tinta">
                 {formatarPreco(a.valor)}
                 {/* Mesmo aviso da lista de atendimentos: o valor do consumo é referência. */}
                 {a.pacote !== null && (

@@ -60,7 +60,7 @@ export function Pacotes() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-escuro">Pacotes</h1>
+        <h1 className="font-display text-3xl text-tinta">Pacotes</h1>
         <Button onClick={() => setVendendo(true)}>Vender pacote</Button>
       </div>
 
@@ -103,7 +103,7 @@ export function Pacotes() {
           />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-creme">
+            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-papel">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[10px] tracking-[0.12em] text-neutro uppercase">
@@ -121,28 +121,28 @@ export function Pacotes() {
                   {data.results.map((p) => (
                     <tr
                       key={p.id}
-                      className="border-t border-neutro-light/60 transition-colors hover:bg-creme/50"
+                      className="border-t border-neutro-light/60 transition-colors hover:bg-papel/50"
                     >
                       <td className="px-6 py-4">
-                        <span className="font-medium text-escuro">{p.pet_nome}</span>
+                        <span className="font-medium text-tinta">{p.pet_nome}</span>
                         <span className="block text-xs text-neutro">{p.tutor_nome}</span>
                         {/* No celular ficam Pet, Saldo e Ações, o que ela confere no
                             balcão. A validade (que decide se o banho sai do pacote)
                             desce para cá em vez de sumir. */}
-                        <span className="mt-1 block text-xs text-escuro-suave md:hidden">
+                        <span className="mt-1 block text-xs text-tinta-suave md:hidden">
                           até <span className="font-mono">{formatarData(p.validade)}</span>
                           <AvisoValidade pacote={p} />
                         </span>
                       </td>
-                      <td className="hidden px-2 py-4 text-escuro md:table-cell">{p.servico_nome}</td>
+                      <td className="hidden px-2 py-4 text-tinta md:table-cell">{p.servico_nome}</td>
                       <td className="px-2 py-4">
                         <SaldoBadge saldo={p.saldo} total={p.qtd_total} />
                       </td>
-                      <td className="hidden px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro md:table-cell">
+                      <td className="hidden px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-tinta md:table-cell">
                         {formatarPreco(p.valor_pago)}
                       </td>
                       <td className="hidden py-4 pr-2 pl-8 md:table-cell">
-                        <span className="font-mono text-escuro-suave">{formatarData(p.validade)}</span>
+                        <span className="font-mono text-tinta-suave">{formatarData(p.validade)}</span>
                         <AvisoValidade pacote={p} />
                       </td>
                       <td className="px-6 py-4">
@@ -223,7 +223,7 @@ function AvisoValidade({ pacote }: { pacote: Pacote }) {
     );
   }
   if (pacote.validade > fimDoMes) {
-    return <span className="block text-xs font-medium text-escuro-suave">estendida</span>;
+    return <span className="block text-xs font-medium text-tinta-suave">estendida</span>;
   }
   return null;
 }

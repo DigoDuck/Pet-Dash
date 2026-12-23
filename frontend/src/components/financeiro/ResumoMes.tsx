@@ -91,7 +91,7 @@ function TransporteDoMes({ dados, carregando, erro }: TransporteDoMesProps) {
         <Linha
           rotulo="Custo"
           valor={custo === null ? vazio : `− ${formatarPreco(custo)}`}
-          cor={custo === null ? "text-neutro" : "text-marsala"}
+          cor={custo === null ? "text-neutro" : "text-realce"}
         />
         <div className="border-t border-neutro-light/60 pt-1.5">
           <Linha
@@ -99,10 +99,10 @@ function TransporteDoMes({ dados, carregando, erro }: TransporteDoMesProps) {
             valor={saldo === null ? vazio : formatarSaldo(saldo)}
             cor={
               saldo === null || saldo === 0
-                ? "text-escuro"
+                ? "text-tinta"
                 : saldo > 0
                   ? "text-sucesso"
-                  : "text-marsala"
+                  : "text-realce"
             }
             forte
           />
@@ -135,7 +135,7 @@ function Linha({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className={forte ? "text-escuro" : "text-neutro"}>{rotulo}</dt>
+      <dt className={forte ? "text-tinta" : "text-neutro"}>{rotulo}</dt>
       <dd className={`font-mono font-semibold ${forte ? "text-base" : ""} ${cor}`}>{valor}</dd>
     </div>
   );

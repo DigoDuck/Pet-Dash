@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Sidebar } from "./Sidebar";
 
 function renderSidebar(rota: string) {
@@ -53,5 +54,34 @@ describe("Sidebar", () => {
       "aria-current",
       "page",
     );
+  });
+
+  describe("tema", () => {
+    // O tema mora no <html>, que o jsdom compartilha entre os testes do arquivo.
+    afterEach(() => {
+      delete document.documentElement.dataset.theme;
+    });
+
+    it("o botão liga o tema escuro, guarda a escolha e passa a oferecer o claro", async () => {
+      const user = userEvent.setup();
+      renderSidebar("/");
+
+      await user.click(screen.getByRole("button", { name: "Modo escuro" }));
+
+      expect(document.documentElement.dataset.theme).toBe("dark");
+      expect(localStorage.getItem("petdash.tema")).toBe("dark");
+      expect(screen.queryByRole("button", { name: "Modo escuro" })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Modo claro" }));
+
+      expect(document.documentElement.dataset.theme).toBe("light");
+      expect(localStorage.getItem("petdash.tema")).toBe("light");
+    });
+
+    it("abre oferecendo o claro quando a página já carregou no tema escuro", () => {
+      document.documentElement.dataset.theme = "dark";
+      renderSidebar("/");
+      expect(screen.getByRole("button", { name: "Modo claro" })).toBeInTheDocument();
+    });
   });
 });

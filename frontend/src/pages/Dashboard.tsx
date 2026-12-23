@@ -69,7 +69,7 @@ export function Dashboard() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-escuro">Painel financeiro</h1>
+        <h1 className="font-display text-3xl text-tinta">Painel financeiro</h1>
         <SeletorMes valor={mes} aoMudar={setMes} />
       </div>
 

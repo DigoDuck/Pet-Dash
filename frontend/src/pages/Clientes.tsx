@@ -68,7 +68,7 @@ export function Clientes() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-escuro">Clientes</h1>
+        <h1 className="font-display text-3xl text-tinta">Clientes</h1>
         {/* Continua "Novo tutor" nas duas abas: pet só existe dentro de um dono, e a
             criação vive na ficha do tutor, onde o dono já está definido. */}
         <Button onClick={() => setModalAberto(true)}>Novo tutor</Button>
@@ -92,7 +92,7 @@ export function Clientes() {
               aria-pressed={aba === valor}
               // ~30px sem o piso de toque, e é o controle que troca a aba inteira.
               className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
-                aba === valor ? "bg-marsala text-creme" : "text-neutro hover:text-escuro"
+                aba === valor ? "bg-marsala text-creme" : "text-neutro hover:text-tinta"
               }`}
             >
               {valor === "tutores" ? "Tutores" : "Pets"}
@@ -146,7 +146,7 @@ export function Clientes() {
           invariante 6 (tutor com vários pets abaixo do limite nunca vira VIP sozinho).
           Vive aqui, e não no painel financeiro, porque a pergunta é sobre gente. */}
       <section className="mt-12">
-        <h2 className="font-display text-2xl text-escuro">Destaques do mês</h2>
+        <h2 className="font-display text-2xl text-tinta">Destaques do mês</h2>
         <div className="mt-4 grid gap-5 md:grid-cols-2">
           <Bloco consulta={destaques} rotuloErro="Não foi possível carregar os tutores.">
             {(dados) => <TopTutores tutores={dados.top_tutores} />}

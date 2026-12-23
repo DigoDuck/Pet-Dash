@@ -11,5 +11,8 @@ export default defineConfig({
     // VITE_API_URL apontando para outra porta faz os handlers do MSW não casarem
     // (com onUnhandledRequest: "error", a suíte inteira cai).
     env: { VITE_API_URL: "http://localhost:8000/api" },
+    // Por padrão o Vitest devolve vazio para todo import de .css, até com `?raw`. O teste
+    // de contraste precisa ler os tokens do index.css, então só ele é liberado.
+    css: { include: /styles\/index\.css/ },
   },
 });

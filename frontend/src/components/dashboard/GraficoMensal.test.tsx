@@ -62,7 +62,7 @@ describe("GraficoMensal", () => {
       />,
     );
 
-    expect(screen.getByText("Jun")).toHaveClass("text-marsala");
-    expect(screen.getByText("Mai")).not.toHaveClass("text-marsala");
+    expect(screen.getByText("Jun")).toHaveClass("text-realce");
+    expect(screen.getByText("Mai")).not.toHaveClass("text-realce");
   });
 });

@@ -41,7 +41,7 @@ export function RetiradasSecao({ mes }: { mes: string }) {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="font-display text-xl text-escuro">Retiradas</h2>
+        <h2 className="font-display text-xl text-tinta">Retiradas</h2>
         <Button onClick={() => setCriando(true)}>Nova retirada</Button>
       </div>
 
@@ -58,7 +58,7 @@ export function RetiradasSecao({ mes }: { mes: string }) {
           />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-creme">
+            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-papel">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[10px] tracking-[0.12em] text-neutro uppercase">
@@ -73,11 +73,11 @@ export function RetiradasSecao({ mes }: { mes: string }) {
                   {data.results.map((retirada) => (
                     <tr
                       key={retirada.id}
-                      className="border-t border-neutro-light/60 transition-colors hover:bg-creme/50"
+                      className="border-t border-neutro-light/60 transition-colors hover:bg-papel/50"
                     >
                       {/* Abaixo de `md`, Tipo e Data se dobram aqui (ver CustosSecao). */}
                       <td className="px-6 py-4">
-                        <span className="font-medium text-escuro">{retirada.descricao}</span>
+                        <span className="font-medium text-tinta">{retirada.descricao}</span>
                         <span className="block text-xs text-neutro md:hidden">
                           <span className="font-mono">{formatarData(retirada.data)}</span>
                           {retirada.tipo && ` · ${retirada.tipo}`}
@@ -89,7 +89,7 @@ export function RetiradasSecao({ mes }: { mes: string }) {
                       <td className="hidden px-2 py-4 font-mono text-neutro md:table-cell">
                         {formatarData(retirada.data)}
                       </td>
-                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
+                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-tinta">
                         {formatarPreco(retirada.valor)}
                       </td>
                       <td className="px-6 py-4">

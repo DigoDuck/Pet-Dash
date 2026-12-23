@@ -17,7 +17,7 @@ export function KpiCard({ rotulo, valor, sub, carregando, erro }: KpiCardProps) 
   return (
     <Card>
       <p className="text-[10px] font-semibold tracking-[0.12em] text-neutro uppercase">{rotulo}</p>
-      <p className="mt-2 font-mono text-2xl font-semibold text-escuro">
+      <p className="mt-2 font-mono text-2xl font-semibold text-tinta">
         {erro ? "—" : carregando || valor == null ? "..." : valor}
       </p>
       {sub && !erro && !carregando && <p className="mt-1 text-xs text-neutro">{sub}</p>}
