@@ -35,13 +35,22 @@ type FormData = z.infer<typeof schema>;
 interface PacoteFormProps {
   /** Presente => edição: pet e competência ficam travados (são a chave única). */
   inicial?: Pacote;
+  /** Mês que a página está mostrando ("2026-07"). Sem ele, vale o mês corrente. */
+  mesPadrao?: string;
   aoSalvar: (dados: PacoteEntrada) => void;
   enviando: boolean;
   erro?: string;
   aoCancelar: () => void;
 }
 
-export function PacoteForm({ inicial, aoSalvar, enviando, erro, aoCancelar }: PacoteFormProps) {
+export function PacoteForm({
+  inicial,
+  mesPadrao,
+  aoSalvar,
+  enviando,
+  erro,
+  aoCancelar,
+}: PacoteFormProps) {
   const editando = inicial != null;
   const [textoPet, setTextoPet] = useState("");
   const [termoPet, setTermoPet] = useState("");
@@ -60,7 +69,11 @@ export function PacoteForm({ inicial, aoSalvar, enviando, erro, aoCancelar }: Pa
   const servicos = useServicosPacote();
   const listaServicos = servicos.data?.results ?? [];
 
-  const mesInicial = inicial ? mesDaCompetencia(inicial.competencia) : mesCorrente();
+  // A venda nasce no mês que ela está olhando, como o custo e a retirada. Abrindo
+  // sempre no mês corrente, quem estava em julho vendia em dezembro sem perceber.
+  const mesInicial = inicial
+    ? mesDaCompetencia(inicial.competencia)
+    : (mesPadrao ?? mesCorrente());
 
   const { control, register, handleSubmit, setValue, watch, formState } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -146,7 +159,7 @@ export function PacoteForm({ inicial, aoSalvar, enviando, erro, aoCancelar }: Pa
               label="Pet"
               itens={itensPet}
               valor={petSelecionado}
-              carregando={buscaPets.isFetching}
+              carregando={buscaPets.isFetching || textoPet !== termoPet}
               placeholder="Buscar por nome do pet ou tutor"
               aoDigitarBusca={setTextoPet}
               aoSelecionar={escolherPet}
