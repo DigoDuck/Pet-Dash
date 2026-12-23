@@ -23,8 +23,8 @@ export function CustosPorCategoria({ categorias }: CustosPorCategoriaProps) {
   return (
     <Card>
       <div className="flex items-start justify-between gap-2">
-        <h2 className="font-display text-xl text-escuro">Custos por categoria</h2>
-        <span className="shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-escuro">
+        <h2 className="font-display text-xl text-tinta">Custos por categoria</h2>
+        <span className="shrink-0 font-mono text-sm font-semibold whitespace-nowrap text-tinta">
           {formatarPreco(total)}
         </span>
       </div>
@@ -48,7 +48,7 @@ export function CustosPorCategoria({ categorias }: CustosPorCategoriaProps) {
               <li key={linha.categoria} className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-2.5">
                   <span className={`h-2.5 w-2.5 rounded-full ${cor(i, linha.categoria)}`} />
-                  <span className="text-escuro">{linha.categoria}</span>
+                  <span className="text-tinta">{linha.categoria}</span>
                 </span>
                 <span className="shrink-0 font-mono whitespace-nowrap text-neutro">
                   {formatarPreco(linha.valor)}{" "}

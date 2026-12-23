@@ -26,7 +26,7 @@ import { ACRESCIMO_MANEJO, precoParaPorte, type AtendimentoEntrada, type Porte }
 
 const GRUPO = "flex min-w-0 flex-col gap-4";
 const DIVISOR = "border-t border-neutro-light/60 pt-6";
-const LEGENDA = "mb-4 font-display text-xl text-escuro";
+const LEGENDA = "mb-4 font-display text-xl text-tinta";
 
 const VAZIO: AtendimentoEntrada = {
   pet: 0, servico: 0, pacote: null, data: "", horario: "", valor: "",
@@ -234,7 +234,7 @@ export function AtendimentoForm() {
       (existente.error instanceof ApiError && existente.error.status === 404);
     return (
       <div className="max-w-2xl">
-        <h1 className="font-display text-3xl text-escuro">Editar atendimento</h1>
+        <h1 className="font-display text-3xl text-tinta">Editar atendimento</h1>
         <div className="mt-6">
           {naoExiste ? (
             // 404 não melhora tentando de novo: o caminho útil é voltar para a lista.
@@ -257,7 +257,7 @@ export function AtendimentoForm() {
   if (editando && servicos.isPending) {
     return (
       <div className="max-w-2xl">
-        <h1 className="font-display text-3xl text-escuro">Editar atendimento</h1>
+        <h1 className="font-display text-3xl text-tinta">Editar atendimento</h1>
         <p className="mt-6 text-sm text-neutro">Carregando...</p>
       </div>
     );
@@ -265,7 +265,7 @@ export function AtendimentoForm() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="font-display text-3xl text-escuro">
+      <h1 className="font-display text-3xl text-tinta">
         {editando ? "Editar atendimento" : "Novo atendimento"}
       </h1>
 
@@ -396,7 +396,7 @@ export function AtendimentoForm() {
           {/* No consumo, o valor é só referência (invariante 2: nunca zerado). Sem esta
               linha, "R$ 65,00" no campo parecia dinheiro sendo cobrado de novo. */}
           {usaPacote && (
-            <p className="-mt-2 text-xs text-escuro-suave">
+            <p className="-mt-2 text-xs text-tinta-suave">
               Preço de referência. Não é cobrado agora: o banho já foi pago na venda do pacote.
             </p>
           )}

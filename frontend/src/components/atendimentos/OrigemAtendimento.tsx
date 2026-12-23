@@ -68,7 +68,7 @@ export function OrigemAtendimento({
   return (
     <Caixa tom="avulso" titulo="Cobrado como avulso">
       {nomePet} não tem pacote valendo em {formatarData(data)}. Se o pacote foi vendido hoje,{" "}
-      <Link to="/pacotes" className="font-medium text-marsala underline-offset-2 hover:underline">
+      <Link to="/pacotes" className="font-medium text-realce underline-offset-2 hover:underline">
         registre a venda em Pacotes
       </Link>{" "}
       antes deste banho.
@@ -107,8 +107,8 @@ function Caixa({
       className={`flex flex-col items-start gap-2 rounded-lg border p-4 sm:flex-row sm:justify-between sm:gap-4 ${cor}`}
     >
       <div className="text-sm">
-        <p className="font-medium text-escuro">{titulo}</p>
-        <p className="mt-0.5 text-escuro-suave">{children}</p>
+        <p className="font-medium text-tinta">{titulo}</p>
+        <p className="mt-0.5 text-tinta-suave">{children}</p>
       </div>
       {acao}
     </div>
@@ -120,7 +120,7 @@ function Acao({ onClick, children }: { onClick: () => void; children: ReactNode 
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 rounded text-sm font-medium text-marsala hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marsala pointer-coarse:min-h-11"
+      className="shrink-0 rounded text-sm font-medium text-realce hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-realce pointer-coarse:min-h-11"
     >
       {children}
     </button>

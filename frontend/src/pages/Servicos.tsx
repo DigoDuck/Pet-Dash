@@ -41,7 +41,7 @@ export function Servicos() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-escuro">Serviços</h1>
+        <h1 className="font-display text-3xl text-tinta">Serviços</h1>
         <Button onClick={() => setCriando(true)}>Novo serviço</Button>
       </div>
 
@@ -79,7 +79,7 @@ export function Servicos() {
           />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-creme">
+            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-papel">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[10px] tracking-[0.12em] text-neutro uppercase">
@@ -95,10 +95,10 @@ export function Servicos() {
                       key={servico.id}
                       // Sem `opacity-50`: a linha inativa caía perto de 3:1 e o badge
                       // "Inativo" já diz o estado em texto.
-                      className="border-t border-neutro-light/60 transition-colors hover:bg-creme/50"
+                      className="border-t border-neutro-light/60 transition-colors hover:bg-papel/50"
                     >
                       <td className="px-6 py-4">
-                        <span className="font-medium text-escuro">{servico.nome}</span>
+                        <span className="font-medium text-tinta">{servico.nome}</span>
                         {!servico.ativo && (
                           <Badge variant="neutro" className="ml-2">
                             Inativo
@@ -114,7 +114,7 @@ export function Servicos() {
                           {servico.is_pacote ? `Pacote · ${servico.creditos} créditos` : "Avulso"}
                         </Badge>
                       </td>
-                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
+                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-tinta">
                         {formatarPreco(servico.preco_padrao)}
                       </td>
                       <td className="px-6 py-4">

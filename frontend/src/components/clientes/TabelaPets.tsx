@@ -4,7 +4,7 @@ import { BadgesPet } from "./BadgesPet";
 
 export function TabelaPets({ pets }: { pets: Pet[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-creme">
+    <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-papel">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-[10px] tracking-[0.12em] text-neutro uppercase">
@@ -18,14 +18,14 @@ export function TabelaPets({ pets }: { pets: Pet[] }) {
           {pets.map((pet) => (
             <tr
               key={pet.id}
-              className="border-t border-neutro-light/60 transition-colors hover:bg-creme/50"
+              className="border-t border-neutro-light/60 transition-colors hover:bg-papel/50"
             >
               <td className="px-6 py-4">
                 <Link to={`/pets/${pet.id}`} className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutro-light/40 font-semibold text-escuro">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutro-light/40 font-semibold text-tinta">
                     {pet.nome.charAt(0).toUpperCase()}
                   </span>
-                  <span className="font-medium text-escuro">{pet.nome}</span>
+                  <span className="font-medium text-tinta">{pet.nome}</span>
                 </Link>
               </td>
               <td className="px-2 py-4 text-neutro">{pet.tutor_nome}</td>

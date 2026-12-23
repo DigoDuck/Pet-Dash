@@ -44,7 +44,7 @@ export function CustosSecao({ mes }: { mes: string }) {
   return (
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="font-display text-xl text-escuro">Custos</h2>
+        <h2 className="font-display text-xl text-tinta">Custos</h2>
         <div className="flex items-end gap-3">
           <Select
             label="Tipo"
@@ -81,7 +81,7 @@ export function CustosSecao({ mes }: { mes: string }) {
           />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-creme">
+            <div className="overflow-x-auto rounded-2xl border border-neutro-light/60 bg-papel">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[10px] tracking-[0.12em] text-neutro uppercase">
@@ -96,12 +96,12 @@ export function CustosSecao({ mes }: { mes: string }) {
                   {data.results.map((custo) => (
                     <tr
                       key={custo.id}
-                      className="border-t border-neutro-light/60 transition-colors hover:bg-creme/50"
+                      className="border-t border-neutro-light/60 transition-colors hover:bg-papel/50"
                     >
                       {/* Abaixo de `md`, Tipo e Categoria se dobram aqui: com cinco
                           colunas, Editar e Excluir ficavam fora da tela no celular. */}
                       <td className="px-6 py-4">
-                        <span className="font-medium text-escuro">{custo.descricao}</span>
+                        <span className="font-medium text-tinta">{custo.descricao}</span>
                         <span className="block text-xs text-neutro md:hidden">
                           {custo.tipo === "fixo" ? "Fixo" : "Variável"}
                           {custo.categoria && ` · ${custo.categoria}`}
@@ -115,7 +115,7 @@ export function CustosSecao({ mes }: { mes: string }) {
                       <td className="hidden px-2 py-4 text-neutro md:table-cell">
                         {custo.categoria || "—"}
                       </td>
-                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-escuro">
+                      <td className="px-2 py-4 text-right font-mono font-semibold whitespace-nowrap text-tinta">
                         {formatarPreco(custo.valor)}
                       </td>
                       <td className="px-6 py-4">

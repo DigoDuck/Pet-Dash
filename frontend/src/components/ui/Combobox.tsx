@@ -123,7 +123,7 @@ export function Combobox({
 
   return (
     <div className="flex flex-col gap-1.5" ref={raiz}>
-      <label htmlFor={inputId} className="text-sm font-medium text-escuro">
+      <label htmlFor={inputId} className="text-sm font-medium text-tinta">
         {label}
       </label>
       <div className="relative">
@@ -145,7 +145,7 @@ export function Combobox({
           }}
           onFocus={() => setAberto(true)}
           onKeyDown={aoTeclar}
-          className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-escuro outline-none placeholder:text-neutro focus:border-marsala focus:ring-2 focus:ring-marsala/20 pointer-coarse:text-base ${
+          className={`w-full rounded-lg border bg-campo px-3 py-2 text-sm text-tinta outline-none placeholder:text-neutro focus:border-realce focus:ring-2 focus:ring-realce/20 pointer-coarse:text-base ${
             error ? "border-erro" : "border-neutro/75"
           }`}
         />
@@ -156,7 +156,7 @@ export function Combobox({
                 id={listId}
                 role="listbox"
                 // Acima do Modal (z-50): o PacoteForm abre este campo dentro de um.
-                className="z-60 overflow-auto rounded-lg border border-neutro-light bg-white shadow-lg"
+                className="z-60 overflow-auto rounded-lg border border-neutro-light bg-campo shadow-lg"
                 style={{
                   bottom: posicaoLista.bottom,
                   maxHeight: posicaoLista.maxHeight,
@@ -188,7 +188,7 @@ export function Combobox({
                     }}
                     onMouseEnter={() => setDestaque(i)}
                     className={`cursor-pointer px-3 py-2 text-sm pointer-coarse:py-3 ${
-                      i === destaque ? "bg-marsala/10 text-marsala" : "text-escuro"
+                      i === destaque ? "bg-marsala/10 text-realce" : "text-tinta"
                     }`}
                   >
                     {item.rotulo}

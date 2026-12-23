@@ -16,6 +16,14 @@
   --color-sucesso: #3d7a4a;
   --color-erro: #b83c3c;
 
+  /* Tokens por papel: dizem para que a cor serve, não qual ela é. No tema claro valem o
+     mesmo que o literal que substituem (creme, branco, escuro, escuro-suave, marsala). */
+  --color-papel: #fdf8f0;
+  --color-campo: #ffffff;
+  --color-tinta: #1c1917;
+  --color-tinta-suave: #2e2926;
+  --color-realce: #7b2332;
+
   --font-display: "DM Serif Display", serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;

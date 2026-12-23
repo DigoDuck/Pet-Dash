@@ -9,7 +9,7 @@ export function PetCard({ pet }: { pet: Pet }) {
       <Card className="transition-colors hover:border-ouro/50">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-medium text-escuro">{pet.nome}</p>
+            <p className="font-medium text-tinta">{pet.nome}</p>
             <p className="text-xs text-neutro">
               {pet.raca || "Sem raça definida"} · {ROTULOS_PORTE[pet.porte]}
             </p>

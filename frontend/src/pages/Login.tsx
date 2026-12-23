@@ -42,7 +42,7 @@ export function Login() {
         <div className="mb-6 flex justify-center rounded-lg bg-marsala p-4">
           <img src="/logo.png" alt="Ângelo Spa Animal" className="h-16" />
         </div>
-        <h1 className="font-display text-2xl text-escuro">PetDash</h1>
+        <h1 className="font-display text-2xl text-tinta">PetDash</h1>
         <p className="mb-6 text-sm text-neutro">Gestão do Ângelo Spa Animal</p>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <Input

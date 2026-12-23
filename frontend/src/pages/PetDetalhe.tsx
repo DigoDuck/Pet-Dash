@@ -47,11 +47,11 @@ export function PetDetalhe() {
   return (
     <div>
       <nav aria-label="Caminho" className="text-sm text-neutro">
-        <Link to="/clientes" className="inline-flex items-center hover:text-marsala pointer-coarse:min-h-11">
+        <Link to="/clientes" className="inline-flex items-center hover:text-realce pointer-coarse:min-h-11">
           Clientes
         </Link>{" "}
         /{" "}
-        <Link to={`/clientes/${pet.data.tutor}`} className="inline-flex items-center hover:text-marsala pointer-coarse:min-h-11">
+        <Link to={`/clientes/${pet.data.tutor}`} className="inline-flex items-center hover:text-realce pointer-coarse:min-h-11">
           {pet.data.tutor_nome}
         </Link>{" "}
         / {pet.data.nome}
@@ -60,7 +60,7 @@ export function PetDetalhe() {
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl text-escuro">{pet.data.nome}</h1>
+            <h1 className="font-display text-3xl text-tinta">{pet.data.nome}</h1>
             <BadgesPet pet={pet.data} />
           </div>
           <p className="mt-1 text-sm text-neutro">
@@ -82,7 +82,7 @@ export function PetDetalhe() {
         </div>
       </div>
 
-      <h2 className="mt-10 font-display text-xl text-escuro">Histórico de atendimentos</h2>
+      <h2 className="mt-10 font-display text-xl text-tinta">Histórico de atendimentos</h2>
 
       <div className="mt-4">
         {historico.isError ? (

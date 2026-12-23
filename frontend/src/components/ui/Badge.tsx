@@ -10,8 +10,8 @@ const variants: Record<Variant, string> = {
   vip: "border border-ouro/60 bg-ouro/15 text-marsala-dark",
   sucesso: "border border-sucesso/30 bg-sucesso/5 text-sucesso",
   erro: "bg-erro/10 text-erro",
-  pendente: "bg-ouro-light/40 text-escuro-suave",
-  neutro: "bg-neutro-light/40 text-escuro-suave",
+  pendente: "bg-ouro-light/40 text-tinta-suave",
+  neutro: "bg-neutro-light/40 text-tinta-suave",
 };
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

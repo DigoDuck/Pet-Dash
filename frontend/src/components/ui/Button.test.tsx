@@ -10,7 +10,7 @@ describe("Button", () => {
 
   it("aplica a variante secondary (contorno marsala)", () => {
     render(<Button variant="secondary">Cancelar</Button>);
-    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveClass("border-marsala");
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveClass("border-realce");
   });
 
   it("aplica a variante danger (erro)", () => {

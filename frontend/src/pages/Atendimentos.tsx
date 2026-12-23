@@ -23,7 +23,7 @@ export function Atendimentos() {
       {/* `flex-wrap`: em 320px o título e o botão não cabem lado a lado, e o botão
           empurrava a página inteira para o lado. */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl text-escuro">Atendimentos</h1>
+        <h1 className="font-display text-3xl text-tinta">Atendimentos</h1>
         <Button onClick={() => navigate("/atendimentos/novo")}>Novo atendimento</Button>
       </div>
 

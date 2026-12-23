@@ -6,7 +6,7 @@ describe("Badge", () => {
   it("usa a variante neutro por padrão", () => {
     render(<Badge>Avulso</Badge>);
     // Texto escuro sobre o cinza: `text-neutro` ali dava 4,0:1, abaixo do AA.
-    expect(screen.getByText("Avulso")).toHaveClass("text-escuro-suave");
+    expect(screen.getByText("Avulso")).toHaveClass("text-tinta-suave");
   });
 
   it("variante vip mantém o ouro no fundo e o texto em marsala profundo", () => {

@@ -13,7 +13,7 @@ interface TopTutoresProps {
 export function TopTutores({ tutores }: TopTutoresProps) {
   return (
     <Card>
-      <h2 className="font-display text-xl text-escuro">Top tutores do mês</h2>
+      <h2 className="font-display text-xl text-tinta">Top tutores do mês</h2>
       <p className="mt-1 text-sm text-neutro">Por gasto total no período</p>
 
       {tutores.length === 0 ? (
@@ -23,17 +23,17 @@ export function TopTutores({ tutores }: TopTutoresProps) {
           {tutores.map((tutor, i) => (
             <li key={tutor.id} className="flex items-center justify-between gap-3 text-sm">
               <span className="flex min-w-0 items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-marsala/10 font-mono text-xs font-semibold text-marsala">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-marsala/10 font-mono text-xs font-semibold text-realce">
                   {i + 1}
                 </span>
                 <Link
                   to={`/clientes/${tutor.id}`}
-                  className="truncate text-escuro hover:text-marsala hover:underline"
+                  className="truncate text-tinta hover:text-realce hover:underline"
                 >
                   {tutor.nome}
                 </Link>
               </span>
-              <span className="shrink-0 font-mono font-semibold text-escuro">
+              <span className="shrink-0 font-mono font-semibold text-tinta">
                 {formatarPreco(tutor.gasto_total)}
               </span>
             </li>

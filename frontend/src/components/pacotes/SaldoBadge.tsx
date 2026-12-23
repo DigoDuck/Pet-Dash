@@ -25,7 +25,7 @@ export function SaldoBadge({ saldo, total }: SaldoBadgeProps) {
           ))}
         </span>
       )}
-      <span className={`text-xs ${saldo > 0 ? "font-medium text-escuro-suave" : "text-neutro"}`}>
+      <span className={`text-xs ${saldo > 0 ? "font-medium text-tinta-suave" : "text-neutro"}`}>
         {textoSaldo(saldo, total)}
       </span>
     </span>

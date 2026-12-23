@@ -25,7 +25,7 @@ export function AppShell() {
                 <button
                   type="button"
                   aria-label="Abrir menu"
-                  className="rounded-lg p-2 text-escuro transition-colors hover:bg-neutro-light/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 lg:hidden"
+                  className="rounded-lg p-2 text-tinta transition-colors hover:bg-neutro-light/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 lg:hidden"
                 >
                   <Menu className="h-5 w-5" />
                 </button>
@@ -43,7 +43,7 @@ export function AppShell() {
             </Dialog.Root>
             <div className="ml-auto flex items-center gap-3">
               <div className="text-right">
-                <p className="text-sm font-semibold text-escuro">Patricia</p>
+                <p className="text-sm font-semibold text-tinta">Patricia</p>
                 <p className="text-[11px] tracking-wider text-neutro uppercase">Proprietária</p>
               </div>
               <div className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-marsala text-lg text-creme">
