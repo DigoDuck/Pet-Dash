@@ -5,12 +5,19 @@ import { EstadoVazio } from "../components/EstadoVazio";
 import { PetCard } from "../components/clientes/PetCard";
 import { PetForm } from "../components/clientes/PetForm";
 import { TutorForm } from "../components/clientes/TutorForm";
+import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Confirmacao } from "../components/ui/Confirmacao";
 import { Modal } from "../components/ui/Modal";
 import { useCriarPet, usePetsDoTutor } from "../hooks/usePets";
 import { mensagemDeErro } from "../lib/api";
-import { useAtualizarTutor, useDesativarTutor, useTutor } from "../hooks/useTutores";
+import { avisar } from "../lib/aviso";
+import {
+  useAtualizarTutor,
+  useDesativarTutor,
+  useReativarTutor,
+  useTutor,
+} from "../hooks/useTutores";
 
 export function TutorDetalhe() {
   const { id } = useParams();
@@ -24,6 +31,7 @@ export function TutorDetalhe() {
   const pets = usePetsDoTutor(tutorId);
   const atualizar = useAtualizarTutor(tutorId);
   const desativar = useDesativarTutor();
+  const reativar = useReativarTutor();
   const criarPet = useCriarPet();
 
   // Os modais ficam montados: sem o reset, o erro da tentativa anterior reaparecia.
@@ -39,8 +47,16 @@ export function TutorDetalhe() {
   if (tutor.isError) return <ErroAoCarregar aoTentarDeNovo={() => tutor.refetch()} />;
   if (tutor.isPending) return <p className="text-sm text-neutro">Carregando...</p>;
 
+  // Captura após os guards: dentro dos closures o TS descartaria o narrowing de tutor.data.
+  const nome = tutor.data.nome;
+
   function aoDesativar() {
-    desativar.mutate(tutorId, { onSuccess: () => navigate("/clientes") });
+    desativar.mutate(tutorId, {
+      onSuccess: () => {
+        avisar(`Cadastro de ${nome} desativado.`);
+        navigate("/clientes");
+      },
+    });
   }
 
   return (
@@ -54,7 +70,10 @@ export function TutorDetalhe() {
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-tinta">{tutor.data.nome}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-3xl text-tinta">{tutor.data.nome}</h1>
+            {!tutor.data.ativo && <Badge variant="neutro">Inativo</Badge>}
+          </div>
           <p className="mt-1 text-sm text-neutro">
             <span className="font-mono">{tutor.data.telefone}</span>
             {tutor.data.email && ` · ${tutor.data.email}`}
@@ -64,15 +83,35 @@ export function TutorDetalhe() {
           <Button variant="secondary" onClick={() => setEditando(true)}>
             Editar
           </Button>
-          <Button
-            variant="dangerGhost"
-            onClick={() => setDesativando(true)}
-            disabled={desativar.isPending}
-          >
-            Desativar
-          </Button>
+          {/* Desativar tem volta: o inativo continua achável e ganha este botão. */}
+          {tutor.data.ativo ? (
+            <Button
+              variant="dangerGhost"
+              onClick={() => setDesativando(true)}
+              disabled={desativar.isPending}
+            >
+              Desativar
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              disabled={reativar.isPending}
+              onClick={() =>
+                reativar.mutate(tutorId, {
+                  onSuccess: () => avisar(`Cadastro de ${nome} reativado.`),
+                })
+              }
+            >
+              {reativar.isPending ? "Aguarde..." : "Reativar"}
+            </Button>
+          )}
         </div>
       </div>
+      {reativar.isError && (
+        <p role="alert" className="mt-2 text-right text-sm text-erro">
+          Não reativou. {mensagemDeErro(reativar.error)}
+        </p>
+      )}
 
       <div className="mt-10 flex items-center justify-between gap-4">
         <h2 className="font-display text-xl text-tinta">Pets</h2>
@@ -109,7 +148,14 @@ export function TutorDetalhe() {
           enviando={atualizar.isPending}
           erro={atualizar.isError ? mensagemDeErro(atualizar.error) : undefined}
           aoCancelar={fecharEdicao}
-          aoSalvar={(dados) => atualizar.mutate(dados, { onSuccess: fecharEdicao })}
+          aoSalvar={(dados) =>
+            atualizar.mutate(dados, {
+              onSuccess: () => {
+                avisar(`Cadastro de ${dados.nome} atualizado.`);
+                fecharEdicao();
+              },
+            })
+          }
         />
       </Modal>
 
@@ -119,7 +165,14 @@ export function TutorDetalhe() {
           enviando={criarPet.isPending}
           erro={criarPet.isError ? mensagemDeErro(criarPet.error) : undefined}
           aoCancelar={fecharNovoPet}
-          aoSalvar={(dados) => criarPet.mutate(dados, { onSuccess: fecharNovoPet })}
+          aoSalvar={(dados) =>
+            criarPet.mutate(dados, {
+              onSuccess: () => {
+                avisar(`Pet cadastrado: ${dados.nome}.`);
+                fecharNovoPet();
+              },
+            })
+          }
         />
       </Modal>
 
@@ -129,7 +182,8 @@ export function TutorDetalhe() {
       <Confirmacao
         aberto={desativando}
         titulo="Desativar tutor"
-        mensagem="Desativar este tutor? Ele sai das listas, mas o histórico fica."
+        // Diz de quem é e como voltar atrás: "este tutor" e nenhuma saída era um salto no escuro.
+        mensagem={`Desativar o cadastro de ${nome}? Ele sai das listas, mas o histórico fica. Para trazer de volta, marque "Mostrar inativos" em Clientes.`}
         rotuloConfirmar="Desativar"
         enviando={desativar.isPending}
         erro={desativar.isError ? mensagemDeErro(desativar.error) : undefined}

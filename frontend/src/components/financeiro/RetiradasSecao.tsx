@@ -6,7 +6,9 @@ import {
   useRetiradas,
 } from "../../hooks/useRetiradas";
 import { mensagemDeErro } from "../../lib/api";
+import { avisar } from "../../lib/aviso";
 import { formatarData, inicioDaCompetencia, ultimoDiaDoMes } from "../../lib/competencia";
+import { normalizarDecimal } from "../../lib/dinheiro";
 import { formatarPreco } from "../../lib/formato";
 import type { Retirada } from "../../lib/types";
 import { ErroAoCarregar } from "../ErroAoCarregar";
@@ -122,7 +124,14 @@ export function RetiradasSecao({ mes }: { mes: string }) {
           enviando={criar.isPending}
           erro={criar.isError ? mensagemDeErro(criar.error) : undefined}
           aoCancelar={fecharCriacao}
-          aoSalvar={(dados) => criar.mutate(dados, { onSuccess: fecharCriacao })}
+          aoSalvar={(dados) =>
+            criar.mutate(dados, {
+              onSuccess: () => {
+                avisar(`Retirada lançada: ${resumoDaRetirada(dados)}.`);
+                fecharCriacao();
+              },
+            })
+          }
         />
       </Modal>
 
@@ -134,18 +143,29 @@ export function RetiradasSecao({ mes }: { mes: string }) {
         <Confirmacao
           aberto
           titulo="Excluir retirada"
-          mensagem={`Excluir "${aExcluir.descricao}"? A exclusão é permanente e altera o fechamento do mês.`}
+          // O valor e o dia vão na pergunta: "altera o fechamento do mês" não dizia quanto.
+          mensagem={`Excluir a retirada "${aExcluir.descricao}", de ${formatarPreco(aExcluir.valor)} em ${formatarData(aExcluir.data)}? A exclusão é permanente.`}
           rotuloConfirmar="Excluir"
           enviando={excluir.isPending}
           erro={excluir.isError ? mensagemDeErro(excluir.error) : undefined}
           aoConfirmar={() =>
-            excluir.mutate(aExcluir.id, { onSuccess: () => setAExcluir(null) })
+            excluir.mutate(aExcluir.id, {
+              onSuccess: () => {
+                avisar(`Retirada excluída: ${resumoDaRetirada(aExcluir)}.`);
+                setAExcluir(null);
+              },
+            })
           }
           aoCancelar={() => setAExcluir(null)}
         />
       )}
     </section>
   );
+}
+
+/** "R$ 100,00 em 15/07/2026". Só repete os campos da própria retirada. */
+function resumoDaRetirada(retirada: Pick<Retirada, "valor" | "data">): string {
+  return `${formatarPreco(normalizarDecimal(retirada.valor))} em ${formatarData(retirada.data)}`;
 }
 
 function ModalEdicao({
@@ -166,7 +186,14 @@ function ModalEdicao({
         enviando={atualizar.isPending}
         erro={atualizar.isError ? mensagemDeErro(atualizar.error) : undefined}
         aoCancelar={aoFechar}
-        aoSalvar={(dados) => atualizar.mutate(dados, { onSuccess: aoFechar })}
+        aoSalvar={(dados) =>
+          atualizar.mutate(dados, {
+            onSuccess: () => {
+              avisar(`Retirada atualizada: ${resumoDaRetirada(dados)}.`);
+              aoFechar();
+            },
+          })
+        }
       />
     </Modal>
   );

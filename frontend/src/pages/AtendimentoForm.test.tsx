@@ -1,7 +1,8 @@
-import { screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { Aviso } from "../components/layout/Aviso";
 import { renderizarComProvedores } from "../test/utils";
 import { server } from "../test/msw/server";
 import { AtendimentoForm } from "./AtendimentoForm";
@@ -626,5 +627,29 @@ describe("AtendimentoForm", () => {
     // O checkbox alterna normalmente, mas o valor histórico fica.
     expect(screen.getByLabelText(/Manejo especial/)).toBeChecked();
     expect(screen.getByLabelText("Valor do serviço")).toHaveValue("150.00");
+  });
+
+  // Salvar levava para a lista sem dizer nada: ela procurava a linha para saber se entrou.
+  it("salvar confirma qual atendimento foi salvo", async () => {
+    server.use(
+      servicosOk(),
+      petsOk("P"),
+      http.get(`${BASE}/atendimentos/42/`, () => HttpResponse.json(atendimentoExistente())),
+      http.get(`${BASE}/pets/7/pacote-ativo/`, () => new HttpResponse(null, { status: 204 })),
+      http.patch(`${BASE}/atendimentos/42/`, () => HttpResponse.json({ id: 42 })),
+    );
+
+    renderizarEdicao();
+    // O aviso vive no AppShell, fora da rota do formulário, que sai da tela ao salvar.
+    render(<Aviso />);
+    await screen.findByDisplayValue("2026-06-25");
+
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        /Atendimento de .+ salvo: 25\/06\/2026 às \d\d:\d\d\./,
+      ),
+    );
   });
 });

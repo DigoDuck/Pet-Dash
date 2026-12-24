@@ -34,30 +34,49 @@ def periodo_dos_params(request):
         raise ParseError("Data inválida; use o formato YYYY-MM-DD.") from erro
 
 
-class TutorViewSet(viewsets.ModelViewSet):
-    serializer_class = serializers.TutorSerializer
-    search_fields = ["nome", "telefone"]
+class DesativavelMixin:
+    """Tutor e Pet nunca são apagados (invariante 11): o DELETE desativa e `reativar`
+    desfaz.
 
-    def get_queryset(self):
-        return models.Tutor.objects.filter(ativo=True).order_by("nome")
+    A lista só traz inativos com `?inativos=1`. O detalhe acha qualquer um: com o filtro
+    de ativos também ali, um cadastro desativado por engano virava 404 e não tinha volta
+    nem pela URL. `ativo` continua somente leitura no serializer, então um PATCH comum
+    não reativa ninguém por acidente.
+    """
+
+    def so_ativos_na_lista(self, qs):
+        if self.action == "list" and not self.request.query_params.get("inativos"):
+            return qs.filter(ativo=True)
+        return qs
 
     def perform_destroy(self, instance):
         instance.ativo = False
         instance.save()
 
+    @action(detail=True, methods=["post"])
+    def reativar(self, request, pk=None):
+        instance = self.get_object()
+        instance.ativo = True
+        instance.save()
+        return Response(self.get_serializer(instance).data)
 
-class PetViewSet(viewsets.ModelViewSet):
+
+class TutorViewSet(DesativavelMixin, viewsets.ModelViewSet):
+    serializer_class = serializers.TutorSerializer
+    search_fields = ["nome", "telefone"]
+
+    def get_queryset(self):
+        return self.so_ativos_na_lista(models.Tutor.objects.order_by("nome"))
+
+
+class PetViewSet(DesativavelMixin, viewsets.ModelViewSet):
     serializer_class = serializers.PetSerializer
     search_fields = ["nome", "tutor__nome"]
     filterset_fields = ["tutor", "porte"]
 
     def get_queryset(self):
-        qs = models.Pet.objects.filter(ativo=True).select_related("tutor").order_by("nome")
+        qs = self.so_ativos_na_lista(models.Pet.objects.select_related("tutor").order_by("nome"))
         return services.anota_vip(qs, localdate())
-
-    def perform_destroy(self, instance):
-        instance.ativo = False
-        instance.save()
 
     @action(detail=True, methods=["get"], url_path="pacote-ativo")
     def pacote_ativo(self, request, pk=None):

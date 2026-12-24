@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { Aviso } from "../components/layout/Aviso";
 import { renderizarComProvedores } from "../test/utils";
 import { server } from "../test/msw/server";
 import { PetDetalhe } from "./PetDetalhe";
@@ -84,5 +85,49 @@ describe("PetDetalhe", () => {
     montar();
 
     expect(await screen.findByText("Nenhum atendimento ainda")).toBeInTheDocument();
+  });
+
+  it("o diálogo de desativar diz o nome do pet e como trazer de volta", async () => {
+    server.use(
+      http.get(`${BASE}/pets/7/`, () => HttpResponse.json(petJson(false))),
+      http.get(`${BASE}/atendimentos/`, () => HttpResponse.json(SEM_ATENDIMENTOS)),
+    );
+
+    montar();
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar" }));
+
+    const dialogo = await screen.findByRole("dialog");
+    expect(dialogo).toHaveTextContent("Desativar o cadastro de Luna?");
+    expect(dialogo).toHaveTextContent("Mostrar inativos");
+  });
+
+  it("pet inativo mostra o selo e Reativar no lugar de Desativar", async () => {
+    let reativou = false;
+    server.use(
+      http.get(`${BASE}/pets/7/`, () =>
+        HttpResponse.json({ ...petJson(false), ativo: reativou }),
+      ),
+      http.get(`${BASE}/atendimentos/`, () => HttpResponse.json(SEM_ATENDIMENTOS)),
+      http.post(`${BASE}/pets/7/reativar/`, () => {
+        reativou = true;
+        return HttpResponse.json({ ...petJson(false), ativo: true });
+      }),
+    );
+
+    renderizarComProvedores(
+      <>
+        <PetDetalhe />
+        <Aviso />
+      </>,
+      { rota: "/pets/7", caminho: "/pets/:id" },
+    );
+
+    expect(await screen.findByText("Inativo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Desativar" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Reativar" }));
+
+    expect(await screen.findByText("Cadastro de Luna reativado.")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Desativar" })).toBeInTheDocument();
   });
 });

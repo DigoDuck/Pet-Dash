@@ -17,6 +17,7 @@ import {
 } from "../hooks/usePacotes";
 import { useMesDaUrl } from "../hooks/useMesDaUrl";
 import { mensagemDeErro } from "../lib/api";
+import { avisar } from "../lib/aviso";
 import {
   formatarData,
   hojeISO,
@@ -181,7 +182,15 @@ export function Pacotes() {
           enviando={criar.isPending}
           erro={criar.isError ? mensagemDeErro(criar.error) : undefined}
           aoCancelar={fecharVenda}
-          aoSalvar={(dados) => criar.mutate(dados, { onSuccess: fecharVenda })}
+          aoSalvar={(dados) =>
+            criar.mutate(dados, {
+              onSuccess: (pacote) => {
+                // O formulário só conhece o id do pet; o nome vem da resposta.
+                avisar(pacote?.pet_nome ? `Pacote vendido para ${pacote.pet_nome}.` : "Pacote vendido.");
+                fecharVenda();
+              },
+            })
+          }
         />
       </Modal>
 
@@ -200,7 +209,12 @@ export function Pacotes() {
           enviando={excluir.isPending}
           erro={excluir.isError ? mensagemDeErro(excluir.error) : undefined}
           aoConfirmar={() =>
-            excluir.mutate(aExcluir.id, { onSuccess: () => setAExcluir(null) })
+            excluir.mutate(aExcluir.id, {
+              onSuccess: () => {
+                avisar(`Venda do pacote de ${aExcluir.pet_nome} excluída.`);
+                setAExcluir(null);
+              },
+            })
           }
           aoCancelar={() => setAExcluir(null)}
         />
@@ -237,7 +251,14 @@ function ModalEdicao({ pacote, aoFechar }: { pacote: Pacote; aoFechar: () => voi
         enviando={atualizar.isPending}
         erro={atualizar.isError ? mensagemDeErro(atualizar.error) : undefined}
         aoCancelar={aoFechar}
-        aoSalvar={(dados) => atualizar.mutate(dados, { onSuccess: aoFechar })}
+        aoSalvar={(dados) =>
+          atualizar.mutate(dados, {
+            onSuccess: () => {
+              avisar(`Pacote de ${pacote.pet_nome} atualizado.`);
+              aoFechar();
+            },
+          })
+        }
       />
     </Modal>
   );

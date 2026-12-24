@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
+import { Aviso } from "../components/layout/Aviso";
 import { renderizarComProvedores } from "../test/utils";
 import { server } from "../test/msw/server";
 import { Clientes } from "./Clientes";
@@ -281,5 +282,55 @@ describe("Clientes", () => {
 
     expect(await screen.findByText("Não foi possível carregar os pets VIP.")).toBeInTheDocument();
     expect(screen.getByText("Ana Clara")).toBeInTheDocument();
+  });
+
+  // Desativar por engano precisa ter volta: o inativo aparece quando ela pede.
+  it("Mostrar inativos pede a lista completa e marca quem está inativo", async () => {
+    const pedidos: (string | null)[] = [];
+    server.use(
+      http.get(`${BASE}/tutores/`, ({ request }) => {
+        const inativos = new URL(request.url).searchParams.get("inativos");
+        pedidos.push(inativos);
+        return HttpResponse.json(
+          paginado(
+            inativos
+              ? [tutor(1, "Ana Clara"), { ...tutor(2, "Bruno"), ativo: false }]
+              : [tutor(1, "Ana Clara")],
+          ),
+        );
+      }),
+    );
+
+    renderizarComProvedores(<Clientes />, { rota: "/clientes", caminho: "/clientes" });
+    await screen.findByText("Ana Clara");
+    expect(screen.queryByText("Inativo")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText("Mostrar inativos"));
+
+    expect(await screen.findByText("Bruno")).toBeInTheDocument();
+    expect(screen.getAllByText("Inativo")).toHaveLength(1);
+    expect(pedidos).toEqual([null, "1"]);
+  });
+
+  it("criar tutor confirma com o nome de quem foi cadastrado", async () => {
+    server.use(
+      http.get(`${BASE}/tutores/`, () => HttpResponse.json(paginado([]))),
+      http.post(`${BASE}/tutores/`, () => HttpResponse.json(tutor(9, "Bruno"), { status: 201 })),
+    );
+
+    renderizarComProvedores(
+      <>
+        <Clientes />
+        <Aviso />
+      </>,
+      { rota: "/clientes", caminho: "/clientes" },
+    );
+    await screen.findByText("Nenhum cliente ainda");
+    await userEvent.click(screen.getAllByRole("button", { name: "Novo tutor" })[0]);
+    await userEvent.type(screen.getByLabelText("Nome"), "Bruno");
+    await userEvent.type(screen.getByLabelText("Telefone"), "71988880004");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(await screen.findByText("Tutor cadastrado: Bruno.")).toBeInTheDocument();
   });
 });

@@ -271,6 +271,13 @@ Plano por padrão. A profundidade vem de camadas tonais (fundo, creme, branco do
 ### Dialogs
 
 - **Estilo:** creme, cantos de 12px, sombra flutuante, título em serifa, fechar no canto com alvo de 44px no toque.
+- **Pergunta com sujeito:** a confirmação diz de quem ou do quê ("Cancelar o atendimento de Bob, Banho, 14/08/2026 às 08:00?") e, quando o registro tem valor, quanto ("Tira R$ 80,00 dos custos de julho de 2026"). Nunca "este atendimento".
+
+### Confirmações
+
+- **Aviso de gravação:** toda gravação que dá certo responde com uma frase curta no rodapé da janela (`role="status"`), que some em 6 segundos: "Custo lançado: Gasolina, R$ 80,00 em julho de 2026." Repete os campos do próprio registro, não tem botão e não rouba o foco.
+- **Desfazer na linha:** ação de um toque, sem diálogo (Liberar), confirma na própria linha e oferece "Desfazer" por 10 segundos. Se a linha sair da tela antes da resposta (lista filtrada), a confirmação vai para o aviso de gravação.
+- **Desativar tem volta:** o cadastro inativo aparece com o selo "Inativo" quando se marca "Mostrar inativos", e a ficha troca Desativar por Reativar.
 
 ## 6. Do's and Don'ts
 

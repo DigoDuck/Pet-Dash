@@ -14,7 +14,8 @@ export interface PetEntrada {
 
 export const chavesPets = {
   raiz: ["pets"] as const,
-  lista: (busca: string, pagina: number) => ["pets", "lista", busca, pagina] as const,
+  lista: (busca: string, pagina: number, incluirInativos = false) =>
+    ["pets", "lista", busca, pagina, incluirInativos] as const,
   doTutor: (tutorId: number) => ["pets", "doTutor", tutorId] as const,
   detalhe: (id: number) => ["pets", "detalhe", id] as const,
 };
@@ -29,11 +30,12 @@ export function usePetsDoTutor(tutorId: number) {
 /** Listagem paginada da aba Pets. Não dá para reusar o `useBuscaPets`: ele tem
  *  `enabled: termo.length > 0` e devolveria lista vazia com a busca em branco, que é
  *  justamente o estado inicial da aba. */
-export function usePets(busca: string, pagina: number, ativo = true) {
+export function usePets(busca: string, pagina: number, ativo = true, incluirInativos = false) {
   const params = new URLSearchParams({ page: String(pagina) });
   if (busca) params.set("search", busca);
+  if (incluirInativos) params.set("inativos", "1");
   return useQuery({
-    queryKey: chavesPets.lista(busca, pagina),
+    queryKey: chavesPets.lista(busca, pagina, incluirInativos),
     queryFn: () => request<Paginated<Pet>>(`/pets/?${params}`),
     enabled: ativo,
     placeholderData: keepPreviousData,
@@ -61,6 +63,14 @@ export function useAtualizarPet(id: number) {
   return useMutation({
     mutationFn: (dados: PetEntrada) =>
       request<Pet>(`/pets/${id}/`, { method: "PATCH", body: JSON.stringify(dados) }),
+    onSuccess: () => client.invalidateQueries({ queryKey: chavesPets.raiz }),
+  });
+}
+
+export function useReativarPet() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => request<Pet>(`/pets/${id}/reativar/`, { method: "POST" }),
     onSuccess: () => client.invalidateQueries({ queryKey: chavesPets.raiz }),
   });
 }

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "../test/msw/server";
+import { Aviso } from "../components/layout/Aviso";
 import { renderizarComProvedores } from "../test/utils";
 import { Financeiro } from "./Financeiro";
 
@@ -271,5 +272,55 @@ describe("Financeiro", () => {
 
     await waitFor(() => expect(chamouDelete).toBe(true));
     expect(await screen.findByText("Nenhum custo neste mês")).toBeInTheDocument();
+  });
+
+  // "Altera o fechamento do mês" não dizia quanto, nem confirmava depois.
+  it("excluir custo diz o valor e o mês na pergunta e confirma depois", async () => {
+    let excluiu = false;
+    server.use(
+      http.get(`${BASE}/custos/`, () => HttpResponse.json(paginado(excluiu ? [] : [custo()]))),
+      http.get(`${BASE}/retiradas/`, () => HttpResponse.json(paginado([]))),
+      http.get(`${BASE}/dashboard/`, () => HttpResponse.json(RESUMO)),
+      http.delete(`${BASE}/custos/1/`, () => {
+        excluiu = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderizarComProvedores(
+      <>
+        <Financeiro />
+        <Aviso />
+      </>,
+      { rota: "/financeiro", caminho: "/financeiro" },
+    );
+    await screen.findByText("Aluguel");
+    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
+
+    const dialogo = await screen.findByRole("dialog");
+    expect(dialogo).toHaveTextContent(
+      'Excluir "Aluguel"? Tira R$ 1.200,00 dos custos de julho de 2026.',
+    );
+    await userEvent.click(within(dialogo).getByRole("button", { name: "Excluir" }));
+
+    expect(
+      await screen.findByText("Custo excluído: Aluguel, R$ 1.200,00 em julho de 2026."),
+    ).toBeInTheDocument();
+  });
+
+  it("o diálogo de excluir retirada diz o valor e o dia", async () => {
+    server.use(
+      http.get(`${BASE}/custos/`, () => HttpResponse.json(paginado([]))),
+      http.get(`${BASE}/retiradas/`, () => HttpResponse.json(paginado([retirada()]))),
+      http.get(`${BASE}/dashboard/`, () => HttpResponse.json(RESUMO)),
+    );
+
+    renderizar();
+    await screen.findByText("Pró-labore");
+    await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      'Excluir a retirada "Pró-labore", de R$ 2.000,00 em 05/07/2026?',
+    );
   });
 });

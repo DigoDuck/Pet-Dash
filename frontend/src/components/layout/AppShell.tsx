@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { Aviso } from "./Aviso";
 import { Sidebar } from "./Sidebar";
 
 export function AppShell() {
@@ -50,6 +51,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <Aviso />
     </div>
   );
 }
