@@ -24,17 +24,6 @@ export function formatarPreco(valor: string | number): string {
   return `R$ ${NUMERO_BR.format(numero)}`;
 }
 
-/** "23194.00" -> "R$ 23,2k". Para rótulo de barra, onde "R$ 23194,00" não cabe.
- *  Só em rótulo de gráfico: nos cards o valor vai inteiro, sem arredondar dinheiro. */
-export function formatarPrecoCurto(valor: string | number): string {
-  const numero = Number(valor);
-  if (!Number.isFinite(numero)) return "—";
-  if (Math.abs(numero) >= 1000) {
-    return `R$ ${(numero / 1000).toFixed(1).replace(".", ",")}k`;
-  }
-  return `R$ ${Math.round(numero)}`;
-}
-
 /** Saldo do pacote em palavras. "1/4" deixava a dúvida se era usado ou restante; o
  *  número do backend é o que RESTA (invariante 4), e a frase diz isso. */
 export function textoSaldo(saldo: number, total: number): string {
