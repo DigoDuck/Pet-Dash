@@ -5,13 +5,15 @@ import { EstadoVazio } from "../components/EstadoVazio";
 import { BadgesPet } from "../components/clientes/BadgesPet";
 import { HistoricoTabela } from "../components/clientes/HistoricoTabela";
 import { PetForm } from "../components/clientes/PetForm";
+import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Confirmacao } from "../components/ui/Confirmacao";
 import { Modal } from "../components/ui/Modal";
 import { Paginacao } from "../components/ui/Paginacao";
 import { useAtendimentosDoPet } from "../hooks/useAtendimentos";
-import { useAtualizarPet, useDesativarPet, usePet } from "../hooks/usePets";
+import { useAtualizarPet, useDesativarPet, usePet, useReativarPet } from "../hooks/usePets";
 import { mensagemDeErro } from "../lib/api";
+import { avisar } from "../lib/aviso";
 import { ROTULOS_PORTE } from "../lib/types";
 
 export function PetDetalhe() {
@@ -32,6 +34,7 @@ export function PetDetalhe() {
     atualizar.reset();
   }
   const desativar = useDesativarPet();
+  const reativar = useReativarPet();
 
   if (pet.isError) return <ErroAoCarregar aoTentarDeNovo={() => pet.refetch()} />;
   if (pet.isPending) return <p className="text-sm text-neutro">Carregando...</p>;
@@ -39,9 +42,15 @@ export function PetDetalhe() {
   // Captura após os guards: dentro do closure de onSuccess o TS descartaria o
   // narrowing de pet.data (função aninhada não herda o control-flow acima).
   const tutorDoPet = pet.data.tutor;
+  const nome = pet.data.nome;
 
   function aoDesativar() {
-    desativar.mutate(petId, { onSuccess: () => navigate(`/clientes/${tutorDoPet}`) });
+    desativar.mutate(petId, {
+      onSuccess: () => {
+        avisar(`Cadastro de ${nome} desativado.`);
+        navigate(`/clientes/${tutorDoPet}`);
+      },
+    });
   }
 
   return (
@@ -61,6 +70,7 @@ export function PetDetalhe() {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-3xl text-tinta">{pet.data.nome}</h1>
+            {!pet.data.ativo && <Badge variant="neutro">Inativo</Badge>}
             <BadgesPet pet={pet.data} />
           </div>
           <p className="mt-1 text-sm text-neutro">
@@ -72,15 +82,35 @@ export function PetDetalhe() {
           <Button variant="secondary" onClick={() => setEditando(true)}>
             Editar
           </Button>
-          <Button
-            variant="dangerGhost"
-            onClick={() => setDesativando(true)}
-            disabled={desativar.isPending}
-          >
-            Desativar
-          </Button>
+          {/* Desativar tem volta: o inativo continua achável e ganha este botão. */}
+          {pet.data.ativo ? (
+            <Button
+              variant="dangerGhost"
+              onClick={() => setDesativando(true)}
+              disabled={desativar.isPending}
+            >
+              Desativar
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              disabled={reativar.isPending}
+              onClick={() =>
+                reativar.mutate(petId, {
+                  onSuccess: () => avisar(`Cadastro de ${nome} reativado.`),
+                })
+              }
+            >
+              {reativar.isPending ? "Aguarde..." : "Reativar"}
+            </Button>
+          )}
         </div>
       </div>
+      {reativar.isError && (
+        <p role="alert" className="mt-2 text-right text-sm text-erro">
+          Não reativou. {mensagemDeErro(reativar.error)}
+        </p>
+      )}
 
       <h2 className="mt-10 font-display text-xl text-tinta">Histórico de atendimentos</h2>
 
@@ -116,7 +146,14 @@ export function PetDetalhe() {
           enviando={atualizar.isPending}
           erro={atualizar.isError ? mensagemDeErro(atualizar.error) : undefined}
           aoCancelar={fecharEdicao}
-          aoSalvar={(dados) => atualizar.mutate(dados, { onSuccess: fecharEdicao })}
+          aoSalvar={(dados) =>
+            atualizar.mutate(dados, {
+              onSuccess: () => {
+                avisar(`Cadastro de ${dados.nome} atualizado.`);
+                fecharEdicao();
+              },
+            })
+          }
         />
       </Modal>
 
@@ -125,7 +162,7 @@ export function PetDetalhe() {
       <Confirmacao
         aberto={desativando}
         titulo="Desativar pet"
-        mensagem="Desativar este pet? Ele sai das listas, mas o histórico fica."
+        mensagem={`Desativar o cadastro de ${nome}? Ele sai das listas, mas o histórico fica. Para trazer de volta, marque "Mostrar inativos" em Clientes, na aba Pets.`}
         rotuloConfirmar="Desativar"
         enviando={desativar.isPending}
         erro={desativar.isError ? mensagemDeErro(desativar.error) : undefined}

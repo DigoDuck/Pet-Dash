@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Aviso } from "../components/layout/Aviso";
 import { renderizarComProvedores } from "../test/utils";
 import { server } from "../test/msw/server";
 import { TutorDetalhe } from "./TutorDetalhe";
@@ -101,5 +102,51 @@ describe("TutorDetalhe", () => {
     );
 
     expect(deletado).toBe(false);
+  });
+
+  const SEM_PETS = { count: 0, next: null, previous: null, results: [] };
+
+  // "Desativar este tutor?" não dizia quem, nem que havia volta.
+  it("o diálogo de desativar diz o nome e como trazer de volta", async () => {
+    server.use(
+      http.get(`${BASE}/tutores/1/`, () => HttpResponse.json(TUTOR)),
+      http.get(`${BASE}/pets/`, () => HttpResponse.json(SEM_PETS)),
+    );
+
+    montar();
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar" }));
+
+    const dialogo = await screen.findByRole("dialog");
+    expect(dialogo).toHaveTextContent("Desativar o cadastro de Ana Clara?");
+    expect(dialogo).toHaveTextContent("Mostrar inativos");
+  });
+
+  it("tutor inativo mostra o selo e Reativar no lugar de Desativar", async () => {
+    let reativou = false;
+    server.use(
+      http.get(`${BASE}/tutores/1/`, () => HttpResponse.json({ ...TUTOR, ativo: reativou })),
+      http.get(`${BASE}/pets/`, () => HttpResponse.json(SEM_PETS)),
+      http.post(`${BASE}/tutores/1/reativar/`, () => {
+        reativou = true;
+        return HttpResponse.json({ ...TUTOR, ativo: true });
+      }),
+    );
+
+    renderizarComProvedores(
+      <>
+        <TutorDetalhe />
+        <Aviso />
+      </>,
+      { rota: "/clientes/1", caminho: "/clientes/:id" },
+    );
+
+    expect(await screen.findByText("Inativo")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Desativar" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Reativar" }));
+
+    expect(await screen.findByText("Cadastro de Ana Clara reativado.")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Desativar" })).toBeInTheDocument();
+    expect(screen.queryByText("Inativo")).not.toBeInTheDocument();
   });
 });

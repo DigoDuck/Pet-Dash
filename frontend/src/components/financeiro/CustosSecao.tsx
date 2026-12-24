@@ -6,7 +6,9 @@ import {
   useExcluirCusto,
 } from "../../hooks/useCustos";
 import { mensagemDeErro } from "../../lib/api";
-import { inicioDaCompetencia } from "../../lib/competencia";
+import { avisar } from "../../lib/aviso";
+import { inicioDaCompetencia, mesDaCompetencia, mesPorExtenso } from "../../lib/competencia";
+import { normalizarDecimal } from "../../lib/dinheiro";
 import { formatarPreco } from "../../lib/formato";
 import type { Custo, TipoCusto } from "../../lib/types";
 import { ErroAoCarregar } from "../ErroAoCarregar";
@@ -148,7 +150,14 @@ export function CustosSecao({ mes }: { mes: string }) {
           enviando={criar.isPending}
           erro={criar.isError ? mensagemDeErro(criar.error) : undefined}
           aoCancelar={fecharCriacao}
-          aoSalvar={(dados) => criar.mutate(dados, { onSuccess: fecharCriacao })}
+          aoSalvar={(dados) =>
+            criar.mutate(dados, {
+              onSuccess: () => {
+                avisar(`Custo lançado: ${resumoDoCusto(dados)}.`);
+                fecharCriacao();
+              },
+            })
+          }
         />
       </Modal>
 
@@ -162,18 +171,31 @@ export function CustosSecao({ mes }: { mes: string }) {
         <Confirmacao
           aberto
           titulo="Excluir custo"
-          mensagem={`Excluir "${aExcluir.descricao}"? A exclusão é permanente e altera o fechamento do mês.`}
+          // O valor e o mês vão na pergunta: "altera o fechamento do mês" não dizia quanto.
+          mensagem={`Excluir "${aExcluir.descricao}"? Tira ${formatarPreco(aExcluir.valor)} dos custos de ${mesPorExtenso(mesDaCompetencia(aExcluir.competencia))}. A exclusão é permanente.`}
           rotuloConfirmar="Excluir"
           enviando={excluir.isPending}
           erro={excluir.isError ? mensagemDeErro(excluir.error) : undefined}
           aoConfirmar={() =>
-            excluir.mutate(aExcluir.id, { onSuccess: () => setAExcluir(null) })
+            excluir.mutate(aExcluir.id, {
+              onSuccess: () => {
+                avisar(`Custo excluído: ${resumoDoCusto(aExcluir)}.`);
+                setAExcluir(null);
+              },
+            })
           }
           aoCancelar={() => setAExcluir(null)}
         />
       )}
     </section>
   );
+}
+
+/** "Gasolina, R$ 80,00 em julho de 2026". Só repete os campos do próprio custo. */
+function resumoDoCusto(custo: Pick<Custo, "descricao" | "valor" | "competencia">): string {
+  return `${custo.descricao}, ${formatarPreco(normalizarDecimal(custo.valor))} em ${mesPorExtenso(
+    mesDaCompetencia(custo.competencia),
+  )}`;
 }
 
 function ModalEdicao({
@@ -194,7 +216,14 @@ function ModalEdicao({
         enviando={atualizar.isPending}
         erro={atualizar.isError ? mensagemDeErro(atualizar.error) : undefined}
         aoCancelar={aoFechar}
-        aoSalvar={(dados) => atualizar.mutate(dados, { onSuccess: aoFechar })}
+        aoSalvar={(dados) =>
+          atualizar.mutate(dados, {
+            onSuccess: () => {
+              avisar(`Custo atualizado: ${resumoDoCusto(dados)}.`);
+              aoFechar();
+            },
+          })
+        }
       />
     </Modal>
   );

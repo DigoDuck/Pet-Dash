@@ -20,7 +20,8 @@ import { usePacoteAtivo } from "../hooks/usePacoteAtivo";
 import { useBuscaPets } from "../hooks/usePets";
 import { useServicos } from "../hooks/useServicos";
 import { ApiError, mensagemDeErro } from "../lib/api";
-import { hojeISO } from "../lib/competencia";
+import { avisar } from "../lib/aviso";
+import { formatarData, hojeISO } from "../lib/competencia";
 import { normalizarDecimal, paraNumero } from "../lib/dinheiro";
 import { ACRESCIMO_MANEJO, precoParaPorte, type AtendimentoEntrada, type Porte } from "../lib/types";
 
@@ -200,10 +201,19 @@ export function AtendimentoForm() {
         ? dados.pagamentos.map((p) => ({ ...p, valor: normalizarDecimal(p.valor) }))
         : [],
     };
+    // Salvar leva para a lista, e antes disso nada na tela dizia que tinha salvado. A
+    // frase sai do que ela digitou, e não da resposta, e diz qual atendimento foi.
+    const confirmar = () => {
+      const nome = petSelecionado?.rotulo.split(" · ")[0] ?? "pet";
+      avisar(
+        `Atendimento de ${nome} salvo: ${formatarData(dados.data)} às ${dados.horario.slice(0, 5)}.`,
+      );
+      navigate("/atendimentos");
+    };
     if (editando) {
-      atualizar.mutate(payload, { onSuccess: () => navigate("/atendimentos") });
+      atualizar.mutate(payload, { onSuccess: confirmar });
     } else {
-      criar.mutate(payload, { onSuccess: () => navigate("/atendimentos") });
+      criar.mutate(payload, { onSuccess: confirmar });
     }
   }
 

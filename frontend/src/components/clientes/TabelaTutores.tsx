@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Badge } from "../ui/Badge";
 import type { Tutor } from "../../lib/types";
 
 export function TabelaTutores({ tutores }: { tutores: Tutor[] }) {
@@ -24,6 +25,7 @@ export function TabelaTutores({ tutores }: { tutores: Tutor[] }) {
                     {tutor.nome.charAt(0).toUpperCase()}
                   </span>
                   <span className="font-medium text-tinta">{tutor.nome}</span>
+                  {!tutor.ativo && <Badge variant="neutro">Inativo</Badge>}
                 </Link>
               </td>
               <td className="px-2 py-4 font-mono text-neutro">{tutor.telefone}</td>

@@ -8,6 +8,7 @@ import { TopTutores } from "../components/clientes/TopTutores";
 import { TutorForm } from "../components/clientes/TutorForm";
 import { Bloco } from "../components/ui/Bloco";
 import { Button } from "../components/ui/Button";
+import { Checkbox } from "../components/ui/Checkbox";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
 import { Paginacao } from "../components/ui/Paginacao";
@@ -15,6 +16,7 @@ import { useDashboard } from "../hooks/useDashboard";
 import { usePets } from "../hooks/usePets";
 import { useCriarTutor, useTutores } from "../hooks/useTutores";
 import { mensagemDeErro } from "../lib/api";
+import { avisar } from "../lib/aviso";
 import { inicioDaCompetencia, mesCorrente, ultimoDiaDoMes } from "../lib/competencia";
 
 type Aba = "tutores" | "pets";
@@ -25,6 +27,9 @@ export function Clientes() {
   const [busca, setBusca] = useState("");
   const [pagina, setPagina] = useState(1);
   const [modalAberto, setModalAberto] = useState(false);
+  // É por aqui que um cadastro desativado por engano volta: ele aparece na lista com o
+  // selo "Inativo" e a ficha oferece Reativar.
+  const [incluirInativos, setIncluirInativos] = useState(false);
 
   // Debounce: sem isto, cada tecla vira um request. keepPreviousData segura a
   // lista anterior na tela enquanto o novo termo carrega.
@@ -36,8 +41,8 @@ export function Clientes() {
     return () => clearTimeout(id);
   }, [texto]);
 
-  const tutores = useTutores(busca, pagina, aba === "tutores");
-  const pets = usePets(busca, pagina, aba === "pets");
+  const tutores = useTutores(busca, pagina, aba === "tutores", incluirInativos);
+  const pets = usePets(busca, pagina, aba === "pets", incluirInativos);
   const criar = useCriarTutor();
 
   // O modal fica montado: sem o reset, o erro da tentativa anterior reaparecia.
@@ -83,6 +88,14 @@ export function Clientes() {
             placeholder={aba === "tutores" ? "Ana, 71988..." : "Thor, Ana..."}
           />
         </div>
+        <Checkbox
+          label="Mostrar inativos"
+          checked={incluirInativos}
+          onChange={(e) => {
+            setIncluirInativos(e.target.checked);
+            setPagina(1);
+          }}
+        />
         <div className="flex rounded-lg border border-neutro-light/60 p-0.5" role="group">
           {(["tutores", "pets"] as const).map((valor) => (
             <button
@@ -162,7 +175,14 @@ export function Clientes() {
           enviando={criar.isPending}
           erro={criar.isError ? mensagemDeErro(criar.error) : undefined}
           aoCancelar={fecharNovoTutor}
-          aoSalvar={(dados) => criar.mutate(dados, { onSuccess: fecharNovoTutor })}
+          aoSalvar={(dados) =>
+            criar.mutate(dados, {
+              onSuccess: () => {
+                avisar(`Tutor cadastrado: ${dados.nome}.`);
+                fecharNovoTutor();
+              },
+            })
+          }
         />
       </Modal>
     </div>

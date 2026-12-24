@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Badge } from "../ui/Badge";
 import { ROTULOS_PORTE, type Pet } from "../../lib/types";
 import { BadgesPet } from "./BadgesPet";
 
@@ -26,6 +27,7 @@ export function TabelaPets({ pets }: { pets: Pet[] }) {
                     {pet.nome.charAt(0).toUpperCase()}
                   </span>
                   <span className="font-medium text-tinta">{pet.nome}</span>
+                  {!pet.ativo && <Badge variant="neutro">Inativo</Badge>}
                 </Link>
               </td>
               <td className="px-2 py-4 text-neutro">{pet.tutor_nome}</td>
