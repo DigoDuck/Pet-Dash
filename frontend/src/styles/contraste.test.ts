@@ -84,17 +84,13 @@ const COMUNS: Par[] = [
   ["agenda: aviso dourado", "tinta", "ouro/10@fundo", TEXTO],
   ["botão primário", "creme", "marsala", TEXTO],
   ["botão primário em hover", "creme", "marsala-light", TEXTO],
-  ["hero: rótulo dourado", "ouro-light", "marsala", TEXTO],
-  ["hero: texto secundário", "creme/80@marsala", "marsala", TEXTO],
-  ["hero: botão dourado", "escuro", "ouro", TEXTO],
   ["menu: item ativo", "ouro", "escuro-suave", TEXTO],
   ["menu: item", "creme/75@escuro", "escuro", TEXTO],
   ["menu: sair e tema", "creme/60@escuro", "escuro", TEXTO],
   ["menu: título do grupo", "creme/50@escuro", "escuro", TEXTO],
   ["borda do campo", "neutro/75@campo", "campo", GRAFICO],
-  ["gráfico: fatia marsala-light", "marsala-light", "papel", GRAFICO],
-  ["gráfico: fatia ouro-muted", "ouro-muted", "papel", GRAFICO],
-  ["gráfico: fatia neutro", "neutro", "papel", GRAFICO],
+  ["tabela dos meses: barra de faturamento", "tinta-suave", "papel", GRAFICO],
+  ["barra de custos (meses e categorias)", "neutro", "papel", GRAFICO],
 ];
 
 // Onde o componente troca de classe com `dark:`, cada tema tem o seu par.
@@ -103,7 +99,6 @@ const SO_CLARO: Par[] = [
   ["selo VIP", "marsala-dark", "ouro/15@papel", TEXTO],
   ["selo pendente", "tinta-suave", "ouro-light/40@papel", TEXTO],
   ["agenda: atendimento pendente", "tinta", "ouro-light/50@papel", TEXTO],
-  ["gráfico: barra de faturamento", "marsala", "papel", GRAFICO],
 ];
 
 const SO_ESCURO: Par[] = [
@@ -111,8 +106,6 @@ const SO_ESCURO: Par[] = [
   ["selo VIP", "ouro", "ouro/15@papel", TEXTO],
   ["selo pendente", "ouro-light", "ouro/20@papel", TEXTO],
   ["agenda: atendimento pendente", "tinta", "ouro/20@papel", TEXTO],
-  ["gráfico: barra de faturamento", "realce", "papel", GRAFICO],
-  ["gráfico: barra de custos", "ouro", "papel", GRAFICO],
 ];
 
 function medir([, frente, fundo]: Par, tema: Paleta): number {
@@ -134,13 +127,5 @@ describe("tema escuro", () => {
     for (const literal of ["creme", "escuro", "escuro-suave", "ouro", "marsala-dark"]) {
       expect(trocados).not.toContain(literal);
     }
-  });
-});
-
-describe("pendência conhecida do tema claro", () => {
-  // O dourado sobre o creme dá cerca de 2,2:1, abaixo dos 3:1 de marca de gráfico. Já era
-  // assim antes do tema escuro. `fails` avisa quando alguém corrigir: aí esta linha sai.
-  it.fails("gráfico: barra de custos (ouro) sobre o papel", () => {
-    expect(medir(["", "ouro", "papel", GRAFICO], claro)).toBeGreaterThanOrEqual(GRAFICO);
   });
 });

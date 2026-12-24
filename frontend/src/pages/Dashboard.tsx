@@ -1,9 +1,9 @@
-import { CustosPorCategoria } from "../components/dashboard/CustosPorCategoria";
+import { useNavigate } from "react-router-dom";
+import { ContaDoMes } from "../components/dashboard/ContaDoMes";
 import { GraficoMensal } from "../components/dashboard/GraficoMensal";
-import { HeroFaturamento } from "../components/dashboard/HeroFaturamento";
 import { TransacoesRecentes } from "../components/dashboard/TransacoesRecentes";
 import { Bloco } from "../components/ui/Bloco";
-import { KpiCard } from "../components/ui/KpiCard";
+import { Button } from "../components/ui/Button";
 import { SeletorMes } from "../components/ui/SeletorMes";
 import { useMesDaUrl } from "../hooks/useMesDaUrl";
 import { useDashboard, useSerieMensal, useTransacoes } from "../hooks/useDashboard";
@@ -14,7 +14,7 @@ import {
   mesesAnteriores,
   ultimoDiaDoMes,
 } from "../lib/competencia";
-import { formatarPercentual, formatarPreco } from "../lib/formato";
+import { formatarPercentual } from "../lib/formato";
 import type { PontoSerie } from "../lib/types";
 
 const MESES_NO_GRAFICO = 6;
@@ -46,6 +46,7 @@ function taxaDeCrescimento(serie: PontoSerie[]): Crescimento | null {
 }
 
 export function Dashboard() {
+  const navigate = useNavigate();
   const [mes, setMes] = useMesDaUrl();
   const inicio = inicioDaCompetencia(mes);
   const fim = ultimoDiaDoMes(mes);
@@ -53,7 +54,7 @@ export function Dashboard() {
   const resumo = useDashboard(inicio, fim);
   const transacoes = useTransacoes(inicio, fim);
   // A série termina no mês selecionado, e não em "hoje": um gráfico preso no mês
-  // corrente enquanto os KPIs olham junho faria as duas metades da tela falarem de
+  // corrente enquanto a conta olha junho faria as duas metades da tela falarem de
   // períodos diferentes.
   const primeiroMes = mesesAnteriores(mes, MESES_NO_GRAFICO)[0];
   const serie = useSerieMensal(inicioDaCompetencia(primeiroMes), fim);
@@ -66,113 +67,50 @@ export function Dashboard() {
   const crescimento =
     serie.data && !mesEmAndamento ? taxaDeCrescimento(serie.data) : null;
 
+  // Vai junto da tabela dos meses, que é de onde o número sai. Sem base de comparação
+  // a frase explica a falta: um traço sozinho parecia erro.
+  const notaDeCrescimento = crescimento ? (
+    <>
+      Faturamento{" "}
+      <span className="font-mono font-semibold text-tinta">{crescimento.rotulo}</span> comparado a{" "}
+      {crescimento.mesAnterior}
+    </>
+  ) : mesEmAndamento ? (
+    "Mês em andamento. Compare quando ele fechar."
+  ) : (
+    "Sem mês anterior para comparar"
+  );
+
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-display text-3xl text-tinta">Painel financeiro</h1>
-        <SeletorMes valor={mes} aoMudar={setMes} />
-      </div>
-
-      <div className="mt-6 grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <HeroFaturamento
-            mes={mes}
-            faturamento={resumo.data && formatarPreco(resumo.data.faturamento)}
-            lucro={resumo.data && formatarPreco(resumo.data.lucro)}
-            margem={resumo.data && formatarPercentual(resumo.data.margem)}
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
-        </div>
-
-        {/* Os KPIs não somem no erro: o KpiCard mostra "—" e a tela continua de pé.
-            Sem card de Lucro: o destaque ao lado já diz "Lucro de X · margem de Y", e o
-            mesmo número duas vezes na primeira dobra só somava leitura. */}
-        <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7 lg:grid-cols-1 xl:grid-cols-3">
-          <KpiCard
-            rotulo="Custos"
-            valor={resumo.data && formatarPreco(resumo.data.custos)}
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
-          <KpiCard
-            rotulo="Ticket médio"
-            valor={resumo.data && formatarPreco(resumo.data.ticket_medio)}
-            sub="Por venda, não por visita"
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
-          <KpiCard
-            rotulo="Retiradas"
-            valor={resumo.data && formatarPreco(resumo.data.retiradas)}
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
+        <div className="flex flex-wrap items-end gap-3">
+          <SeletorMes valor={mes} aoMudar={setMes} />
+          {/* A única ação marsala da tela, no mesmo lugar em que ela fica nas outras
+              páginas. Fora da conta de propósito: não some se a consulta falhar. */}
+          <Button onClick={() => navigate("/atendimentos/novo")}>Novo atendimento</Button>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <Bloco consulta={serie} rotuloErro="Não foi possível carregar o gráfico.">
-            {(pontos) => <GraficoMensal serie={pontos} mesSelecionado={mes} />}
-          </Bloco>
-        </div>
-        <div className="lg:col-span-4">
-          <Bloco consulta={resumo} rotuloErro="Não foi possível carregar os custos.">
-            {(dados) => <CustosPorCategoria categorias={dados.custos_por_categoria} />}
-          </Bloco>
-        </div>
+      {/* Três blocos, e cada um falha sozinho: a conta, os meses e as movimentações.
+          Erro mostra a mensagem com "Tentar de novo", nunca "R$ 0,00": zero é um número,
+          e um número errado numa tela de dinheiro é pior do que a ausência dele. */}
+      <div className="mt-6">
+        <Bloco consulta={resumo} rotuloErro="Não foi possível carregar a conta do mês.">
+          {(dados) => <ContaDoMes resumo={dados} mes={mes} />}
+        </Bloco>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <Bloco consulta={transacoes} rotuloErro="Não foi possível carregar as movimentações.">
-            {(lista) => <TransacoesRecentes transacoes={lista} />}
-          </Bloco>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-          <KpiCard
-            // O mesmo nome que a tela de Custos e retiradas usa ("Corridas").
-            rotulo="Corridas do triciclo"
-            valor={resumo.data && formatarPreco(resumo.data.transporte)}
-            sub="Já incluso no faturamento"
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
-          <KpiCard
-            rotulo="Atendimentos"
-            valor={resumo.data && String(resumo.data.qtd_atendimentos)}
-            sub="Visitas liberadas no mês"
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
-          <KpiCard
-            rotulo="Pets ativos"
-            valor={resumo.data && String(resumo.data.pets_ativos)}
-            sub="No cadastro, não no mês"
-            carregando={resumo.isPending}
-            erro={resumo.isError}
-          />
-          <KpiCard
-            rotulo="Crescimento"
-            // Sem base de comparação o card mostra "—". O `carregando` cobre o tempo
-            // da série; depois disso, ausência de crescimento é um fato, não um erro.
-            valor={crescimento ? crescimento.rotulo : serie.isSuccess ? "—" : undefined}
-            // Um traço sem frase parecia erro; sem base, a falta é explicada.
-            sub={
-              crescimento
-                ? `Faturamento comparado a ${crescimento.mesAnterior}`
-                : !serie.isSuccess
-                  ? undefined
-                  : mesEmAndamento
-                    ? "Mês em andamento. Compare quando ele fechar."
-                    : "Sem mês anterior para comparar"
-            }
-            carregando={serie.isPending}
-            erro={serie.isError}
-          />
-        </div>
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-2">
+        <Bloco consulta={serie} rotuloErro="Não foi possível carregar os meses anteriores.">
+          {(pontos) => (
+            <GraficoMensal serie={pontos} mesSelecionado={mes} nota={notaDeCrescimento} />
+          )}
+        </Bloco>
+        <Bloco consulta={transacoes} rotuloErro="Não foi possível carregar as movimentações.">
+          {(lista) => <TransacoesRecentes transacoes={lista} />}
+        </Bloco>
       </div>
     </div>
   );

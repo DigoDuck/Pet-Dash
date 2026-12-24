@@ -18,39 +18,33 @@ export function AppShell() {
         <Sidebar />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 border-b border-neutro-light bg-fundo/85 backdrop-blur">
-          <div className="flex items-center justify-between px-6 py-4 lg:px-10">
-            <Dialog.Root open={menuAberto} onOpenChange={setMenuAberto}>
-              <Dialog.Trigger asChild>
-                <button
-                  type="button"
-                  aria-label="Abrir menu"
-                  className="rounded-lg p-2 text-tinta transition-colors hover:bg-neutro-light/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 lg:hidden"
-                >
-                  <Menu className="h-5 w-5" />
-                </button>
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-20 bg-escuro/50" />
-                <Dialog.Content
-                  aria-describedby={undefined}
-                  className="mobile-menu-drawer fixed inset-y-0 left-0 z-30 w-[260px] max-w-[85vw]"
-                >
-                  <Dialog.Title className="sr-only">Menu</Dialog.Title>
-                  <Sidebar />
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
-            <div className="ml-auto flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-sm font-semibold text-tinta">Patricia</p>
-                <p className="text-[11px] tracking-wider text-neutro uppercase">Proprietária</p>
-              </div>
-              <div className="font-display flex h-10 w-10 items-center justify-center rounded-full bg-marsala text-lg text-creme">
-                P
-              </div>
-            </div>
-          </div>
+        {/* Só existe abaixo de `lg`, onde a Sidebar vira gaveta: é a barra do botão de
+            menu. Em `lg` a Sidebar já mostra a marca e a navegação, e uma faixa a mais só
+            tirava altura de toda tela. O bloco "Patricia, proprietária" com avatar saiu:
+            o app tem uma usuária só, e a bolinha parecia um menu que não abria. */}
+        <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-neutro-light bg-fundo px-4 py-2 lg:hidden">
+          <Dialog.Root open={menuAberto} onOpenChange={setMenuAberto}>
+            <Dialog.Trigger asChild>
+              <button
+                type="button"
+                aria-label="Abrir menu"
+                className="flex items-center justify-center rounded-lg p-2 text-tinta transition-colors hover:bg-neutro-light/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 z-20 bg-escuro/50" />
+              <Dialog.Content
+                aria-describedby={undefined}
+                className="mobile-menu-drawer fixed inset-y-0 left-0 z-30 w-[260px] max-w-[85vw]"
+              >
+                <Dialog.Title className="sr-only">Menu</Dialog.Title>
+                <Sidebar />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+          <span className="font-display text-lg text-tinta">PetDash</span>
         </header>
         <main className="flex-1 px-6 py-8 lg:px-10 lg:py-10">
           <Outlet />

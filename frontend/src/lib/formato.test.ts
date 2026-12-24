@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatarPercentual, formatarPreco, formatarPrecoCurto } from "./formato";
+import { formatarPercentual, formatarPreco } from "./formato";
 
 describe("formatarPreco", () => {
   it("formata o decimal em string que vem da API", () => {
@@ -21,19 +21,7 @@ describe("formatarPreco", () => {
   // que a API antiga não manda, e Number(undefined) é NaN.
   it("campo ausente vira traço, nunca R$ NaN", () => {
     expect(formatarPreco(undefined as unknown as string)).toBe("—");
-    expect(formatarPrecoCurto("abc")).toBe("—");
-  });
-});
-
-describe("formatarPrecoCurto", () => {
-  it("abrevia milhares para caber no rótulo da barra", () => {
-    expect(formatarPrecoCurto("23194.00")).toBe("R$ 23,2k");
-    expect(formatarPrecoCurto("1000.00")).toBe("R$ 1,0k");
-  });
-
-  it("mantém valores abaixo de mil sem abreviar", () => {
-    expect(formatarPrecoCurto("950.40")).toBe("R$ 950");
-    expect(formatarPrecoCurto("0.00")).toBe("R$ 0");
+    expect(formatarPreco("abc")).toBe("—");
   });
 });
 

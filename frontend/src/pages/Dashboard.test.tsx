@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "../test/msw/server";
@@ -41,9 +42,9 @@ const TRANSACOES = [
   { tipo: "custo", descricao: "Aluguel", valor: "1200.00", data: "2026-07-01" },
 ];
 
-function servirTudo(serie = SERIE) {
+function servirTudo(serie = SERIE, resumo: object = RESUMO) {
   server.use(
-    http.get(`${BASE}/dashboard/`, () => HttpResponse.json(RESUMO)),
+    http.get(`${BASE}/dashboard/`, () => HttpResponse.json(resumo)),
     http.get(`${BASE}/dashboard/serie/`, () => HttpResponse.json(serie)),
     http.get(`${BASE}/dashboard/transacoes/`, () => HttpResponse.json(TRANSACOES)),
   );
@@ -51,6 +52,17 @@ function servirTudo(serie = SERIE) {
 
 function renderizar(rota = "/") {
   return renderizarComProvedores(<Dashboard />, { rota, caminho: "/" });
+}
+
+/** O bloco da conta, já carregado. "R$ 8.000,00" sozinho não serve de âncora: o mesmo
+ *  valor aparece na conta e na linha de julho da tabela dos meses. */
+async function conta(mes = "julho de 2026") {
+  return screen.findByRole("region", { name: `Conta de ${mes}` });
+}
+
+/** A linha da conta com aquele nome: rótulo, valor e frase de apoio. */
+function linha(bloco: HTMLElement, rotulo: string): HTMLElement {
+  return within(bloco).getByText(rotulo).parentElement as HTMLElement;
 }
 
 beforeEach(() => {
@@ -61,7 +73,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("Dashboard", () => {
-  it("busca os KPIs, a série dos 6 meses que terminam no mês, e o feed", async () => {
+  it("busca a conta, a série dos 6 meses que terminam no mês, e o feed", async () => {
     const urls: string[] = [];
     server.use(
       http.get(`${BASE}/dashboard/`, ({ request }) => {
@@ -80,38 +92,101 @@ describe("Dashboard", () => {
 
     renderizar();
 
-    await screen.findByText("R$ 8.000,00");
-    // Fevereiro é o primeiro dos 6 meses terminando em julho; KPIs e feed olham só julho.
+    await conta();
+    // Fevereiro é o primeiro dos 6 meses terminando em julho; conta e feed olham só julho.
     expect(urls.filter((u) => u.includes("inicio=2026-07-01&fim=2026-07-31"))).toHaveLength(2);
     expect(urls.some((u) => u.includes("inicio=2026-02-01&fim=2026-07-31"))).toBe(true);
   });
 
-  it("o hero mostra o faturamento e leva às duas ações que existem", async () => {
+  it("a conta do mês mostra o que entrou, o que saiu e o lucro, nessa ordem", async () => {
     servirTudo();
 
     renderizar();
 
-    expect(await screen.findByText("R$ 8.000,00")).toBeInTheDocument();
-    expect(screen.getByText(/Lucro de/)).toHaveTextContent("Lucro de R$ 6.500,00 · margem de 81,3%");
-    expect(screen.getByRole("link", { name: /Novo atendimento/ })).toHaveAttribute(
-      "href",
-      "/atendimentos/novo",
+    const bloco = await conta();
+    expect(linha(bloco, "Faturamento")).toHaveTextContent("R$ 8.000,00");
+    expect(linha(bloco, "Faturamento")).toHaveTextContent(
+      "Inclui R$ 480,00 de corridas do triciclo.",
     );
-    expect(screen.getByRole("link", { name: /Ver custos/ })).toHaveAttribute(
+    expect(linha(bloco, "Custos")).toHaveTextContent("− R$ 1.500,00");
+    expect(linha(bloco, "Lucro")).toHaveTextContent("R$ 6.500,00");
+    expect(linha(bloco, "Lucro")).toHaveTextContent("Margem de 81,3%");
+    expect(within(bloco).getByRole("link", { name: "Ver custos" })).toHaveAttribute(
       "href",
       // Leva o mês da tela: revisar julho aqui e abrir os custos de outro mês enganava.
       "/financeiro?mes=2026-07",
     );
   });
 
-  it("mostra os contadores de visitas e de pets ativos", async () => {
+  // O lucro e as retiradas ficavam lado a lado sem dizer se um descontava o outro.
+  it("as retiradas ficam fora da conta, com a frase que diz isso", async () => {
     servirTudo();
 
     renderizar();
 
-    expect(await screen.findByText("134")).toBeInTheDocument();
-    expect(screen.getByText("Visitas liberadas no mês")).toBeInTheDocument();
-    expect(screen.getByText("89")).toBeInTheDocument();
+    const retiradas = linha(await conta(), "Retiradas");
+    expect(retiradas).toHaveTextContent("R$ 2.000,00");
+    expect(retiradas).toHaveTextContent(
+      "Retiradas não entram no lucro: ele é só faturamento menos custos.",
+    );
+  });
+
+  it("mostra para onde foram os custos, com valor e parcela de cada categoria", async () => {
+    servirTudo();
+
+    renderizar();
+
+    const bloco = await conta();
+    expect(within(bloco).getByText("Para onde foram os custos")).toBeInTheDocument();
+    expect(within(bloco).getByText("Aluguel").parentElement).toHaveTextContent("R$ 1.200,00 (80%)");
+    expect(within(bloco).getByText("Insumos").parentElement).toHaveTextContent("R$ 300,00 (20%)");
+  });
+
+  it("mostra as visitas, o valor médio por venda e os pets ativos", async () => {
+    servirTudo();
+
+    renderizar();
+
+    const bloco = await conta();
+    expect(within(bloco).getByText("Visitas liberadas").parentElement).toHaveTextContent("134");
+    expect(within(bloco).getByText("Valor médio por venda").parentElement).toHaveTextContent(
+      "R$ 80,00",
+    );
+    expect(within(bloco).getByText("Pets ativos no cadastro").parentElement).toHaveTextContent("89");
+  });
+
+  // Sem custo lançado a margem dá 100%: verdade na conta, mentira na vida. O aluguel
+  // existe, só não foi digitado.
+  it("mês sem custo lançado avisa e oferece lançar, em vez de mostrar margem de 100%", async () => {
+    servirTudo(SERIE, {
+      ...RESUMO,
+      custos: "0.00",
+      lucro: "8000.00",
+      margem: "1.0000",
+      custos_por_categoria: [],
+    });
+
+    renderizar();
+
+    const bloco = await conta();
+    expect(linha(bloco, "Custos")).toHaveTextContent("R$ 0,00");
+    expect(linha(bloco, "Custos")).not.toHaveTextContent("−");
+    expect(linha(bloco, "Custos")).toHaveTextContent("Nenhum custo lançado em julho de 2026.");
+    expect(within(bloco).getByRole("link", { name: "Lançar custos" })).toHaveAttribute(
+      "href",
+      "/financeiro?mes=2026-07",
+    );
+    expect(within(bloco).queryByText(/Margem/)).not.toBeInTheDocument();
+    expect(within(bloco).queryByText("Para onde foram os custos")).not.toBeInTheDocument();
+  });
+
+  it("Novo atendimento é o botão principal da página", async () => {
+    servirTudo();
+
+    renderizar();
+
+    await conta();
+    expect(screen.getByRole("button", { name: "Novo atendimento" })).toHaveClass("bg-marsala");
   });
 
   it("o feed traz entrada com + e saída com −, e data de custo como competência", async () => {
@@ -136,9 +211,9 @@ describe("Dashboard", () => {
 
     renderizar("/?mes=2026-07");
 
-    // 8000 vs 7500 em junho = +6,7%. Nenhuma query nova: sai da série do gráfico.
-    expect(await screen.findByText("+6,7%")).toBeInTheDocument();
-    expect(screen.getByText("Faturamento comparado a Jun")).toBeInTheDocument();
+    // 8000 vs 7500 em junho = +6,7%. Nenhuma query nova: sai da série dos meses.
+    const taxa = await screen.findByText("+6,7%");
+    expect(taxa.parentElement).toHaveTextContent("Faturamento +6,7% comparado a Jun");
   });
 
   // No dia 10, o mês parcial contra o anterior inteiro dava "-60%": um número falso
@@ -154,20 +229,20 @@ describe("Dashboard", () => {
 
   // Divisão por zero: com o mês anterior zerado, (8000-0)/0 é Infinity, e "+∞%" numa
   // tela de dinheiro é pior do que não mostrar nada.
-  it("não mostra crescimento quando o mês anterior foi zero", async () => {
+  it("não mostra crescimento quando o mês anterior foi zero, e diz por quê", async () => {
+    vi.setSystemTime(new Date(2026, 7, 5)); // julho fechado, senão cai no caso acima
     servirTudo([
       { competencia: "2026-06-01", faturamento: "0.00", custos: "0.00", lucro: "0.00" },
       { competencia: "2026-07-01", faturamento: "8000.00", custos: "1500.00", lucro: "6500.00" },
     ]);
 
-    renderizar();
+    renderizar("/?mes=2026-07");
 
-    await screen.findByText("R$ 8.000,00");
+    expect(await screen.findByText("Sem mês anterior para comparar")).toBeInTheDocument();
     expect(screen.queryByText(/Infinity|NaN|∞/)).not.toBeInTheDocument();
-    expect(screen.getByText("Crescimento").parentElement).toHaveTextContent("—");
   });
 
-  it("trocar o mês refaz as três consultas e desloca a janela do gráfico", async () => {
+  it("trocar o mês refaz as três consultas e desloca a janela dos meses", async () => {
     const urls: string[] = [];
     const capturar = ({ request }: { request: Request }) => {
       urls.push(request.url);
@@ -186,33 +261,45 @@ describe("Dashboard", () => {
     );
 
     renderizar();
-    await screen.findByText("R$ 8.000,00");
+    await conta();
 
     fireEvent.change(screen.getByLabelText("Mês"), { target: { value: "2026-06" } });
 
     await waitFor(() => {
       expect(urls.filter((u) => u.includes("inicio=2026-06-01&fim=2026-06-30"))).toHaveLength(2);
-      // A janela do gráfico anda junto: 6 meses terminando em junho começam em janeiro.
+      // A janela dos meses anda junto: 6 meses terminando em junho começam em janeiro.
       expect(urls.some((u) => u.includes("inicio=2026-01-01&fim=2026-06-30"))).toBe(true);
     });
+    expect(await conta("junho de 2026")).toBeInTheDocument();
   });
 
-  it("erro nos KPIs mostra traço, nunca R$ 0,00", async () => {
+  // Zero é um número, e um número errado numa tela de dinheiro é pior do que a ausência
+  // dele: na falha a conta não aparece zerada, aparece a mensagem com o caminho de volta.
+  it("erro na conta mostra a mensagem e tenta de novo, sem conta zerada", async () => {
+    let falhar = true;
     server.use(
-      http.get(`${BASE}/dashboard/`, () => new HttpResponse(null, { status: 500 })),
+      http.get(`${BASE}/dashboard/`, () =>
+        falhar ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(RESUMO),
+      ),
       http.get(`${BASE}/dashboard/serie/`, () => HttpResponse.json(SERIE)),
       http.get(`${BASE}/dashboard/transacoes/`, () => HttpResponse.json(TRANSACOES)),
     );
+    const user = userEvent.setup();
 
     renderizar();
 
-    // Hero + 3 KPIs + corridas + 2 contadores, mais o crescimento: julho é o mês em
-    // andamento (hoje é 13/07), e mês aberto não é comparado.
-    await waitFor(() => expect(screen.getAllByText("—")).toHaveLength(8));
-    expect(screen.queryByText("R$ 0,00")).not.toBeInTheDocument();
+    expect(await screen.findByText("Não foi possível carregar a conta do mês.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /Conta de/ })).not.toBeInTheDocument();
+    // O botão principal não depende da consulta que falhou.
+    expect(screen.getByRole("button", { name: "Novo atendimento" })).toBeInTheDocument();
+
+    falhar = false;
+    await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+    expect(linha(await conta(), "Lucro")).toHaveTextContent("R$ 6.500,00");
   });
 
-  it("erro no feed não derruba o hero nem o gráfico (blocos independentes)", async () => {
+  it("erro no feed não derruba a conta nem a tabela dos meses (blocos independentes)", async () => {
     server.use(
       http.get(`${BASE}/dashboard/`, () => HttpResponse.json(RESUMO)),
       http.get(`${BASE}/dashboard/serie/`, () => HttpResponse.json(SERIE)),
@@ -224,7 +311,7 @@ describe("Dashboard", () => {
     expect(
       await screen.findByText("Não foi possível carregar as movimentações."),
     ).toBeInTheDocument();
-    expect(screen.getByText("R$ 8.000,00")).toBeInTheDocument();
+    expect(await conta()).toBeInTheDocument();
     expect(screen.getByText("Fluxo de caixa")).toBeInTheDocument();
   });
 
@@ -251,8 +338,11 @@ describe("Dashboard", () => {
     renderizar();
 
     expect(await screen.findByText("Nenhuma movimentação neste mês.")).toBeInTheDocument();
-    expect(screen.getByText("Nenhum custo lançado neste mês.")).toBeInTheDocument();
-    // A margem vive no destaque ("Lucro de R$ 0,00 · margem de 0,0%"), sem card próprio.
-    expect(screen.getByText(/Lucro de/)).toHaveTextContent("margem de 0,0%");
+    const bloco = await conta();
+    expect(linha(bloco, "Faturamento")).toHaveTextContent("R$ 0,00");
+    expect(linha(bloco, "Lucro")).toHaveTextContent("R$ 0,00");
+    // Sem corrida no mês, a linha do triciclo não aparece.
+    expect(within(bloco).queryByText(/corridas do triciclo/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
   });
 });

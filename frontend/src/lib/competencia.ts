@@ -81,6 +81,16 @@ export function mesCurto(competencia: string): string {
   return MESES_CURTOS[Number(competencia.slice(5, 7)) - 1];
 }
 
+/** "2026-07" -> "julho de 2026". Para título e frase; o eixo dos meses usa `mesCurto`. */
+export function mesPorExtenso(mes: string): string {
+  const [ano, m] = mes.split("-").map(Number);
+  return new Date(Date.UTC(ano, m - 1, 1)).toLocaleDateString("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** "2026-08" + (-1) -> "2026-07". Negativo anda para trás.
  *
  *  Date.UTC absorve a virada de ano (mês 0 vira dezembro do ano anterior sozinho)
