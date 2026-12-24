@@ -178,7 +178,6 @@ O app tem tema claro e tema escuro. Para os dois saírem das mesmas classes, a c
 - Selo VIP: `text-marsala-dark dark:text-ouro`.
 - Selo e bloco de agenda Pendente: fundo `dark:bg-ouro/20`, texto do selo `dark:text-ouro-light`.
 - Botão de confirmação destrutiva: `bg-erro text-creme dark:text-escuro` (no escuro o vermelho é claro).
-- Barra de faturamento e primeira fatia de custos: `bg-marsala dark:bg-realce`, para a marca ter 3:1 sobre o papel.
 
 **Como o tema é escolhido.** Sem escolha salva, segue o sistema (`prefers-color-scheme`) no carregamento. O botão no rodapé do menu ("Modo escuro" / "Modo claro") grava a escolha em `localStorage` (`petdash.tema`) e ela passa a valer sempre. Um script pequeno no `index.html` aplica o tema antes do CSS, para a tela não piscar clara. Se um dia entrar uma CSP no `vercel.json`, esse script inline precisa de hash ou nonce.
 
@@ -236,7 +235,7 @@ Plano por padrão. A profundidade vem de camadas tonais (fundo, creme, branco do
 - **Ghost:** texto escuro, fundo só no hover. Para ações secundárias em linha de tabela ("Editar").
 - **Danger:** erro sólido com texto creme. Só dentro de confirmação.
 - **Danger ghost:** texto erro sem fundo. Para "Excluir" repetido em linha de tabela.
-- **Estados:** foco com contorno dourado de 2px e afastamento de 2px; desabilitado em 50% de opacidade; em tela de toque, altura mínima de 44px.
+- **Estados:** foco com contorno `realce` de 2px e afastamento de 2px (o dourado dava 2,2:1 sobre o claro); desabilitado em 50% de opacidade; em tela de toque, altura mínima de 44px.
 
 ### Inputs
 
@@ -259,6 +258,15 @@ Plano por padrão. A profundidade vem de camadas tonais (fundo, creme, branco do
 ### Navigation
 
 - **Sidebar:** faixa escura fixa, grupos com rótulo em maiúsculas espaçadas, item com ícone e texto. Ativo em dourado sobre escuro suave. No celular, vira gaveta.
+- **Barra do celular:** abaixo de `lg`, uma barra fina e opaca com o botão do menu e a marca. Em `lg` não há barra no topo: a sidebar já mostra a marca. Sem nome de usuária nem avatar, porque o app tem uma usuária só e a bolinha parecia um menu.
+
+### Painel
+
+- **Conta do mês:** um bloco em papel com a conta escrita como conta. Nome à esquerda, pontilhado, valor em mono à direita, e um traço antes do resultado (Lucro), a única linha maior. O que não entra na conta (Retiradas) fica abaixo do resultado, com a frase que explica por quê.
+- **Só números da API.** A tela arruma na ordem da conta o que o backend já calculou. Nenhum total novo nasce no frontend.
+- **Barras de dado:** traço de 6px embaixo do valor, em `tinta-suave` (faturamento) ou `neutro` (custos), sempre com o número exato ao lado. Marsala e dourado não são cor de dado: marsala é decisão, dourado é valor.
+- **Uma ação marsala:** "Novo atendimento", no cabeçalho da página, no mesmo lugar das outras telas.
+- **Mês sem custo:** a linha de custos avisa ("Nenhum custo lançado em junho de 2026") e oferece lançar. A margem não aparece, porque 100% de margem sem custo digitado não é informação.
 
 ### Dialogs
 
